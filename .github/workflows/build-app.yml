@@ -1,5 +1,5 @@
 name: Build App
-
+run-name: Build ${{ inputs.job_id }}
 on:
   workflow_dispatch:
     inputs:
