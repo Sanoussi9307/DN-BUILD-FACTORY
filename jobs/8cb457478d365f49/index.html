@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<title>Mai Lissafi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:Arial,sans-serif;background:#f0f0f0;margin:0;display:flex;justify-content:center;align-items:center;height:100vh;}
+  .calc{background:#fff;padding:1rem;border-radius:0.5rem;box-shadow:0 4px 12px rgba(0,0,0,0.1);width:100%;max-width:320px;}
+  .display{background:#222;color:#0f0;font-size:2rem;text-align:right;padding:0.5rem;border-radius:0.3rem;overflow:hidden;white-space:nowrap;}
+  .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;margin-top:0.5rem;}
+  button{font-size:1.5rem;padding:0.5rem;border:none;border-radius:0.3rem;background:#e0e0e0;cursor:pointer;transition:background .2s;}
+  button:active{background:#d0d0d0;}
+  .op{background:#ff9500;color:#fff;}
+  .op:active{background:#e08900;}
+  .wide{grid-column:span 2;}
+</style>
+</head>
+<body>
+<div class="calc">
+  <div id="display" class="display">0</div>
+  <div class="buttons">
+    <button class="op" data-action="clear">C</button>
+    <button class="op" data-action="sign">±</button>
+    <button class="op" data-action="percent">%</button>
+    <button class="op" data-action="divide">÷</button>
+
+    <button data-action="digit">7</button>
+    <button data-action="digit">8</button>
+    <button data-action="digit">9</button>
+    <button class="op" data-action="multiply">×</button>
+
+    <button data-action="digit">4</button>
+    <button data-action="digit">5</button>
+    <button data-action="digit">6</button>
+    <button class="op" data-action="subtract">−</button>
+
+    <button data-action="digit">1</button>
+    <button data-action="digit">2</button>
+    <button data-action="digit">3</button>
+    <button class="op" data-action="add">+</button>
+
+    <button class="wide" data-action="digit">0</button>
+    <button data-action="dot">.</button>
+    <button class="op" data-action="equals">=</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const display = document.getElementById('display');
+  let current = '0';
+  let prev = null;
+  let operator = null;
+  let resetNext = false;
+
+  function updateDisplay(){
+    display.textContent = current;
+  }
+
+  function inputDigit(d){
+    if(resetNext){
+      current = d;
+      resetNext = false;
+    } else {
+      current = current === '0' ? d : current + d;
+    }
+    updateDisplay();
+  }
+
+  function inputDot(){
+    if(resetNext){
+      current = '0.';
+      resetNext = false;
+    } else if(!current.includes('.')){
+      current += '.';
+    }
+    updateDisplay();
+  }
+
+  function clearAll(){
+    current = '0';
+    prev = null;
+    operator = null;
+    resetNext = false;
+    updateDisplay();
+  }
+
+  function toggleSign(){
+    if(current.charAt(0) === '-'){
+      current = current.slice(1);
+    } else if(current !== '0'){
+      current = '-' + current;
+    }
+    updateDisplay();
+  }
+
+  function percent(){
+    current = (parseFloat(current) / 100).toString();
+    updateDisplay();
+  }
+
+  function setOperator(op){
+    if(operator && !resetNext){
+      compute();
+    }
+    prev = parseFloat(current);
+    operator = op;
+    resetNext = true;
+  }
+
+  function compute(){
+    if(operator===null||prev===null) return;
+    const cur = parseFloat(current);
+    let result;
+    switch(operator){
+      case 'add': result = prev + cur; break;
+      case 'subtract': result = prev - cur; break;
+      case 'multiply': result = prev * cur; break;
+      case 'divide': result = cur===0? 'Error' : prev / cur; break;
+    }
+    current = (result===Infinity||isNaN(result))?'Error':result.toString();
+    operator = null;
+    prev = null;
+    resetNext = true;
+    updateDisplay();
+  }
+
+  document.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const act = btn.dataset.action;
+      if(act==='digit'){
+        inputDigit(btn.textContent);
+      }else if(act==='dot'){
+        inputDot();
+      }else if(act==='clear'){
+        clearAll();
+      }else if(act==='sign'){
+        toggleSign();
+      }else if(act==='percent'){
+        percent();
+      }else if(act==='add'||act==='subtract'||act==='multiply'||act==='divide'){
+        setOperator(act);
+      }else if(act==='equals'){
+        compute();
+      }
+    });
+  });
+
+  updateDisplay();
+})();
+</script>
+</body>
+</html>
