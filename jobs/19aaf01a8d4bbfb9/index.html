@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<title>Mai Lissafi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:Arial,sans-serif;background:#f0f0f0;margin:0;display:flex;justify-content:center;align-items:center;height:100vh;}
+  .calc{background:#fff;padding:1rem;border-radius:0.5rem;box-shadow:0 4px 12px rgba(0,0,0,0.1);width:100%;max-width:320px;}
+  .display{width:100%;font-size:2rem;padding:0.5rem;text-align:right;border:none;background:#e9e9e9;border-radius:0.3rem;margin-bottom:0.5rem;box-sizing:border-box;}
+  .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;}
+  button{font-size:1.5rem;padding:0.5rem;border:none;border-radius:0.3rem;background:#4a90e2;color:#fff;cursor:pointer;}
+  button.operator{background:#f5a623;}
+  button.equal{background:#7ed321;grid-column: span 2;}
+  button.clear{background:#d0021b;}
+  @media (max-width:400px){
+    .display{font-size:1.5rem;}
+    button{font-size:1.2rem;}
+  }
+</style>
+</head>
+<body>
+<div class="calc">
+  <input type="text" class="display" id="display" readonly placeholder="0">
+  <div class="buttons">
+    <button class="clear" onclick="clearDisplay()">C</button>
+    <button onclick="append('%')">%</button>
+    <button onclick="append('/')">÷</button>
+    <button class="operator" onclick="append('*')">×</button>
+    <button onclick="append('7')">7</button>
+    <button onclick="append('8')">8</button>
+    <button onclick="append('9')">9</button>
+    <button class="operator" onclick="append('-')">−</button>
+    <button onclick="append('4')">4</button>
+    <button onclick="append('5')">5</button>
+    <button onclick="append('6')">6</button>
+    <button class="operator" onclick="append('+')">+</button>
+    <button onclick="append('1')">1</button>
+    <button onclick="append('2')">2</button>
+    <button onclick="append('3')">3</button>
+    <button class="equal" onclick="calculate()">=</button>
+    <button style="grid-column: span 2;" onclick="append('0')">0</button>
+    <button onclick="append('.')">.</button>
+  </div>
+</div>
+
+<script>
+const display = document.getElementById('display');
+
+function append(char){
+  if(display.value=== '0' && char !=='.') display.value = '';
+  display.value += char;
+}
+
+function clearDisplay(){
+  display.value = '';
+}
+
+function calculate(){
+  try{
+    let expr = display.value.replace(/÷/g,'/').replace(/×/g,'*');
+    // handle percentage: treat a% as a/100
+    expr = expr.replace(/(\d+)%/g,'($1/100)');
+    let result = Function('"use strict";return ('+expr+')')();
+    display.value = Number.isFinite(result) ? result : 'Error';
+  }catch(e){
+    display.value = 'Error';
+  }
+}
+</script>
+</body>
+</html>
