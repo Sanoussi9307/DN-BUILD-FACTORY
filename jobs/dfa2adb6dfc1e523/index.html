@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<title>Lissafi - Kalkuleta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body{
+    font-family:Arial,sans-serif;
+    margin:0;
+    padding:0;
+    background:#f0f4f7;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+  }
+  .calc{
+    background:#fff;
+    border-radius:12px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+    width:100%;
+    max-width:360px;
+    padding:1rem;
+  }
+  .display{
+    background:#222;
+    color:#0f0;
+    font-size:2rem;
+    text-align:right;
+    padding:0.5rem 0.75rem;
+    border-radius:8px;
+    overflow:hidden;
+    word-wrap:break-word;
+    min-height:2.5rem;
+  }
+  .buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:0.5rem;
+    margin-top:1rem;
+  }
+  button{
+    font-size:1.5rem;
+    padding:0.75rem;
+    border:none;
+    border-radius:8px;
+    background:#e0e0e0;
+    cursor:pointer;
+    transition:background .2s;
+  }
+  button:active{
+    background:#ccc;
+  }
+  .op{
+    background:#ff9500;
+    color:#fff;
+  }
+  .op:active{
+    background:#e08900;
+  }
+  .wide{
+    grid-column: span 2;
+  }
+</style>
+</head>
+<body>
+<div class="calc">
+  <div id="display" class="display">0</div>
+  <div class="buttons">
+    <button class="wide" data-action="clear">C</button>
+    <button data-action="del">⌫</button>
+    <button class="op" data-action="op" data-value="/">÷</button>
+
+    <button data-action="num" data-value="7">7</button>
+    <button data-action="num" data-value="8">8</button>
+    <button data-action="num" data-value="9">9</button>
+    <button class="op" data-action="op" data-value="*">×</button>
+
+    <button data-action="num" data-value="4">4</button>
+    <button data-action="num" data-value="5">5</button>
+    <button data-action="num" data-value="6">6</button>
+    <button class="op" data-action="op" data-value="-">−</button>
+
+    <button data-action="num" data-value="1">1</button>
+    <button data-action="num" data-value="2">2</button>
+    <button data-action="num" data-value="3">3</button>
+    <button class="op" data-action="op" data-value="+">+</button>
+
+    <button class="wide" data-action="num" data-value="0">0</button>
+    <button data-action="dot">.</button>
+    <button class="op" data-action="eq">=</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const display = document.getElementById('display');
+  let expression = '';
+  const maxLen = 20;
+
+  function updateDisplay(val){
+    display.textContent = val || '0';
+  }
+
+  function addToExpression(char){
+    if (expression.length >= maxLen) return;
+    // prevent multiple leading zeros
+    if (/^[0]+$/.test(expression) && char.match(/[0-9]/)) return;
+    expression += char;
+    updateDisplay(expression);
+  }
+
+  function clearAll(){
+    expression = '';
+    updateDisplay('');
+  }
+
+  function deleteLast(){
+    expression = expression.slice(0,-1);
+    updateDisplay(expression);
+  }
+
+  function evaluate(){
+    if (!expression) return;
+    try{
+      // replace ÷ and × with proper operators
+      const safeExp = expression.replace(/÷/g,'/').replace(/×/g,'*');
+      // evaluate using Function constructor (safer than eval)
+      const result = Function('"use strict";return ('+safeExp+')')();
+      expression = String(result);
+      // limit display length
+      if (expression.length > maxLen) expression = Number(result).toExponential(6);
+    }catch(e){
+      expression = 'Error';
+    }
+    updateDisplay(expression);
+  }
+
+  document.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const action = btn.dataset.action;
+      const value = btn.dataset.value;
+      switch(action){
+        case 'num': addToExpression(value); break;
+        case 'dot':
+          if (!expression.includes('.')) addToExpression('.');
+          break;
+        case 'op':
+          if (expression && !/[+\-*/]$/.test(expression)){
+            addToExpression(value);
+          }
+          break;
+        case 'eq': evaluate(); break;
+        case 'clear': clearAll(); break;
+        case 'del': deleteLast(); break;
+      }
+    });
+  });
+
+  // Keyboard support
+  document.addEventListener('keydown', e=>{
+    const key = e.key;
+    if (key >= '0' && key <= '9') addToExpression(key);
+    else if (key === '.') addToExpression('.');
+    else if (['+','-','*','/'].includes(key)) addToExpression(key);
+    else if (key === 'Enter') evaluate();
+    else if (key === 'Backspace') deleteLast();
+    else if (key === 'Escape') clearAll();
+  });
+})();
+</script>
+</body>
+</html>
