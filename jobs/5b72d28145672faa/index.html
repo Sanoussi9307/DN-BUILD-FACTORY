@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<title>Mai Lissafi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body{font-family:Arial,sans-serif;background:#f0f4f7;margin:0;display:flex;justify-content:center;align-items:center;height:100vh;}
+  .calc{background:#fff;padding:1rem;border-radius:0.5rem;box-shadow:0 4px 12px rgba(0,0,0,0.1);width:100%;max-width:320px;}
+  #display{width:100%;font-size:2rem;padding:0.5rem;text-align:right;border:none;background:#e9ecef;border-radius:0.3rem;margin-bottom:0.5rem;pointer-events:none;}
+  .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;}
+  button{font-size:1.5rem;padding:0.5rem;border:none;border-radius:0.3rem;background:#007bff;color:#fff;transition:background .2s;}
+  button:active{background:#0056b3;}
+  .op{background:#28a745;}
+  .op:active{background:#1e7e34;}
+  .wide{grid-column:span 2;}
+</style>
+</head>
+<body>
+<div class="calc">
+  <input type="text" id="display" readonly value="0">
+  <div class="buttons">
+    <button class="op" data-op="C">C</button>
+    <button class="op" data-op="±">±</button>
+    <button class="op" data-op="%">%</button>
+    <button class="op" data-op="/">÷</button>
+
+    <button data-num="7">7</button>
+    <button data-num="8">8</button>
+    <button data-num="9">9</button>
+    <button class="op" data-op="*">×</button>
+
+    <button data-num="4">4</button>
+    <button data-num="5">5</button>
+    <button data-num="6">6</button>
+    <button class="op" data-op="-">−</button>
+
+    <button data-num="1">1</button>
+    <button data-num="2">2</button>
+    <button data-num="3">3</button>
+    <button class="op" data-op="+">+</button>
+
+    <button class="wide" data-num="0">0</button>
+    <button data-num=".">.</button>
+    <button class="op" data-op="=">=</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const display=document.getElementById('display');
+  let current='0', operator=null, operand=null, resetNext=false;
+
+  function updateDisplay(val){
+    display.value=val;
+  }
+
+  function inputNumber(num){
+    if(resetNext){
+      current='0';
+      resetNext=false;
+    }
+    if(num==='.' && current.includes('.')) return;
+    current = (current==='0' && num!==' .') ? num : current+num;
+    updateDisplay(current);
+  }
+
+  function clearAll(){
+    current='0'; operator=null; operand=null; resetNext=false;
+    updateDisplay(current);
+  }
+
+  function toggleSign(){
+    if(current!=='0'){
+      current = (current.startsWith('-'))? current.slice(1): '-'+current;
+      updateDisplay(current);
+    }
+  }
+
+  function percent(){
+    current = (parseFloat(current)/100).toString();
+    updateDisplay(current);
+  }
+
+  function calculate(){
+    if(operator && operand!==null){
+      const a=parseFloat(operand);
+      const b=parseFloat(current);
+      let result;
+      switch(operator){
+        case '+': result=a+b; break;
+        case '-': result=a-b; break;
+        case '*': result=a*b; break;
+        case '/': result=b===0?'Error':a/b; break;
+        default: result=b;
+      }
+      current = result.toString();
+      updateDisplay(current);
+      operator=null; operand=null;
+    }
+  }
+
+  document.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const num=btn.dataset.num;
+      const op=btn.dataset.op;
+      if(num!==undefined){
+        inputNumber(num);
+      }else if(op){
+        switch(op){
+          case 'C': clearAll(); break;
+          case '±': toggleSign(); break;
+          case '%': percent(); break;
+          case '=': calculate(); resetNext=true; break;
+          default:
+            if(operator && operand!==null){
+              calculate();
+            }
+            operator=op;
+            operand=current;
+            resetNext=true;
+        }
+      }
+    });
+  });
+
+  // Keyboard support
+  document.addEventListener('keydown',e=>{
+    if(e.key>=0 && e.key<=9){ inputNumber(e.key); }
+    else if(e.key=='.'){ inputNumber('.'); }
+    else if(e.key=='Enter'){ calculate(); resetNext=true; }
+    else if(e.key=='Escape'){ clearAll(); }
+    else if(e.key=='Backspace'){ 
+      if(!resetNext && current.length>1){
+        current=current.slice(0,-1);
+      }else{
+        current='0';
+      }
+      updateDisplay(current);
+    }
+    else{
+      const map={'+':'+','-':'-','*':'*','/':'/','%':'%'}[e.key];
+      if(map){
+        if(operator && operand!==null){ calculate(); }
+        operator=map; operand=current; resetNext=true;
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
