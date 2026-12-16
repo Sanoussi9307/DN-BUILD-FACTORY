@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<title>Mai Lissafi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:Arial,sans-serif;background:#f0f0f0;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;}
+  .calc{background:#fff;padding:1rem;border-radius:0.5rem;box-shadow:0 4px 12px rgba(0,0,0,0.1);width:100%;max-width:320px;}
+  .display{background:#222;color:#0f0;font-size:2rem;text-align:right;padding:0.5rem;border-radius:0.3rem;overflow:hidden;white-space:nowrap;}
+  .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;margin-top:0.5rem;}
+  button{font-size:1.5rem;padding:0.5rem;border:none;border-radius:0.3rem;background:#e0e0e0;cursor:pointer;transition:background .2s;}
+  button:active{background:#d0d0d0;}
+  .op{background:#ff9500;color:#fff;}
+  .op:active{background:#e08a00;}
+  .wide{grid-column:span 2;}
+</style>
+</head>
+<body>
+<div class="calc">
+  <div id="display" class="display">0</div>
+  <div class="buttons">
+    <button class="op" data-action="clear">C</button>
+    <button class="op" data-action="sign">±</button>
+    <button class="op" data-action="percent">%</button>
+    <button class="op" data-action="operator" data-value="/">÷</button>
+
+    <button data-action="digit" data-value="7">7</button>
+    <button data-action="digit" data-value="8">8</button>
+    <button data-action="digit" data-value="9">9</button>
+    <button class="op" data-action="operator" data-value="*">×</button>
+
+    <button data-action="digit" data-value="4">4</button>
+    <button data-action="digit" data-value="5">5</button>
+    <button data-action="digit" data-value="6">6</button>
+    <button class="op" data-action="operator" data-value="-">−</button>
+
+    <button data-action="digit" data-value="1">1</button>
+    <button data-action="digit" data-value="2">2</button>
+    <button data-action="digit" data-value="3">3</button>
+    <button class="op" data-action="operator" data-value="+">+</button>
+
+    <button class="wide" data-action="digit" data-value="0">0</button>
+    <button data-action="dot">.</button>
+    <button class="op" data-action="equals">=</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const display = document.getElementById('display');
+  let current = '0';
+  let prev = null;
+  let operator = null;
+  let resetNext = false;
+
+  function updateDisplay(){
+    display.textContent = current;
+  }
+
+  function inputDigit(d){
+    if (resetNext){
+      current = d;
+      resetNext = false;
+    } else {
+      current = current === '0' ? d : current + d;
+    }
+    updateDisplay();
+  }
+
+  function inputDot(){
+    if (resetNext){
+      current = '0.';
+      resetNext = false;
+    } else if (!current.includes('.')){
+      current += '.';
+    }
+    updateDisplay();
+  }
+
+  function clearAll(){
+    current = '0';
+    prev = null;
+    operator = null;
+    resetNext = false;
+    updateDisplay();
+  }
+
+  function toggleSign(){
+    if (current.charAt(0) === '-'){
+      current = current.slice(1);
+    } else if (current !== '0'){
+      current = '-' + current;
+    }
+    updateDisplay();
+  }
+
+  function inputPercent(){
+    current = (parseFloat(current) / 100).toString();
+    updateDisplay();
+  }
+
+  function setOperator(op){
+    if (operator && !resetNext){
+      compute();
+    }
+    prev = parseFloat(current);
+    operator = op;
+    resetNext = true;
+  }
+
+  function compute(){
+    if (operator===null||prev===null) return;
+    const cur = parseFloat(current);
+    let result;
+    switch(operator){
+      case '+': result = prev + cur; break;
+      case '-': result = prev - cur; break;
+      case '*': result = prev * cur; break;
+      case '/': result = cur===0? 'Error' : prev / cur; break;
+    }
+    current = (result===Infinity||isNaN(result))?'Error':result.toString();
+    operator = null;
+    prev = null;
+    resetNext = true;
+    updateDisplay();
+  }
+
+  document.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const action = btn.dataset.action;
+      const value = btn.dataset.value;
+      switch(action){
+        case 'digit': inputDigit(value); break;
+        case 'dot': inputDot(); break;
+        case 'clear': clearAll(); break;
+        case 'sign': toggleSign(); break;
+        case 'percent': inputPercent(); break;
+        case 'operator': setOperator(value); break;
+        case 'equals': compute(); break;
+      }
+    });
+  });
+
+  // Keyboard support
+  document.addEventListener('keydown', e=>{
+    if (e.key>=0 && e.key<=9) inputDigit(e.key);
+    else if (e.key=='.') inputDot();
+    else if (e.key=='Enter' || e.key=='=') compute();
+    else if (e.key=='Backspace') clearAll();
+    else if (e.key=='Escape') clearAll();
+    else if (e.key=='%') inputPercent();
+    else if (e.key=='-') setOperator('-');
+    else if (e.key=='+') setOperator('+');
+    else if (e.key=='*' || e.key=='x') setOperator('*');
+    else if (e.key=='/') setOperator('/');
+  });
+})();
+</script>
+</body>
+</html>
