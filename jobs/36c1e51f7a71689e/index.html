@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<title>Mai Lissafi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{
+    font-family:Arial,sans-serif;
+    margin:0;
+    padding:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    background:#f0f0f0;
+  }
+  .calc{
+    background:#fff;
+    border-radius:8px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+    width:100%;
+    max-width:360px;
+    padding:1rem;
+  }
+  .display{
+    width:100%;
+    height:3rem;
+    font-size:1.5rem;
+    text-align:right;
+    padding:0.5rem;
+    margin-bottom:0.5rem;
+    border:1px solid #ccc;
+    border-radius:4px;
+    box-sizing:border-box;
+    background:#e9e9e9;
+  }
+  .buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:0.5rem;
+  }
+  button{
+    font-size:1.2rem;
+    padding:0.8rem;
+    border:none;
+    border-radius:4px;
+    background:#4a90e2;
+    color:#fff;
+    cursor:pointer;
+    transition:background .2s;
+  }
+  button:active{
+    background:#357ab8;
+  }
+  .op{
+    background:#f5a623;
+  }
+  .op:active{
+    background:#d4881c;
+  }
+  .wide{
+    grid-column: span 2;
+  }
+</style>
+</head>
+<body>
+<div class="calc">
+  <input type="text" class="display" id="display" readonly>
+  <div class="buttons">
+    <button class="wide" data-action="clear">C</button>
+    <button data-action="delete">⌫</button>
+    <button class="op" data-action="operator" data-value="/">÷</button>
+
+    <button data-action="digit" data-value="7">7</button>
+    <button data-action="digit" data-value="8">8</button>
+    <button data-action="digit" data-value="9">9</button>
+    <button class="op" data-action="operator" data-value="*">×</button>
+
+    <button data-action="digit" data-value="4">4</button>
+    <button data-action="digit" data-value="5">5</button>
+    <button data-action="digit" data-value="6">6</button>
+    <button class="op" data-action="operator" data-value="-">−</button>
+
+    <button data-action="digit" data-value="1">1</button>
+    <button data-action="digit" data-value="2">2</button>
+    <button data-action="digit" data-value="3">3</button>
+    <button class="op" data-action="operator" data-value="+">+</button>
+
+    <button data-action="digit" data-value="0" class="wide">0</button>
+    <button data-action="dot">.</button>
+    <button class="op" data-action="equals">=</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const display=document.getElementById('display');
+  let expression='';
+
+  function update(){
+    display.value=expression;
+  }
+
+  function addToExpression(val){
+    expression+=val;
+    update();
+  }
+
+  function clearExpr(){
+    expression='';
+    update();
+  }
+
+  function deleteLast(){
+    expression=expression.slice(0,-1);
+    update();
+  }
+
+  function calculate(){
+    try{
+      // Replace ÷ and × with JS operators
+      const safeExpr=expression.replace(/÷/g,'/').replace(/×/g,'*');
+      const result=eval(safeExpr);
+      expression=String(result);
+    }catch(e){
+      expression='Error';
+    }
+    update();
+  }
+
+  document.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const action=btn.dataset.action;
+      const value=btn.dataset.value;
+      if(action==='digit'){
+        addToExpression(value);
+      }else if(action==='operator'){
+        addToExpression(value);
+      }else if(action==='dot'){
+        addToExpression('.');
+      }else if(action==='clear'){
+        clearExpr();
+      }else if(action==='delete'){
+        deleteLast();
+      }else if(action==='equals'){
+        calculate();
+      }
+    });
+  });
+
+  // Keyboard support
+  document.addEventListener('keydown',e=>{
+    if(e.key>=0 && e.key<=9){
+      addToExpression(e.key);
+    }else if(['+','-','*','/','.'].includes(e.key)){
+      addToExpression(e.key);
+    }else if(e.key==='Enter'){
+      calculate();
+    }else if(e.key==='Backspace'){
+      deleteLast();
+    }else if(e.key==='Escape'){
+      clearExpr();
+    }
+  });
+})();
+</script>
+</body>
+</html>
