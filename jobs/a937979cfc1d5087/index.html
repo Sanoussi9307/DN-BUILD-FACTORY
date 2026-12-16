@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<title>Mai Lissafi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:Arial,sans-serif;background:#f0f0f0;margin:0;padding:0;display:flex;justify-content:center;align-items:center;height:100vh;}
+  .calc{background:#fff;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.1);width:90%;max-width:400px;padding:20px;}
+  .display{background:#222;color:#0f0;font-size:2rem;text-align:right;padding:10px;border-radius:5px;overflow:hidden;word-wrap:break-word;}
+  .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px;}
+  button{font-size:1.5rem;padding:15px;border:none;border-radius:5px;background:#e0e0e0;cursor:pointer;transition:background .2s;}
+  button:active{background:#d0d0d0;}
+  .op{background:#ff9500;color:#fff;}
+  .op:active{background:#e08900;}
+  .wide{grid-column:span 2;}
+</style>
+</head>
+<body>
+<div class="calc">
+  <div id="display" class="display">0</div>
+  <div class="buttons">
+    <button onclick="clearAll()">C</button>
+    <button onclick="del()">←</button>
+    <button onclick="append('%')">%</button>
+    <button class="op" onclick="append('/')">÷</button>
+
+    <button onclick="append('7')">7</button>
+    <button onclick="append('8')">8</button>
+    <button onclick="append('9')">9</button>
+    <button class="op" onclick="append('*')">×</button>
+
+    <button onclick="append('4')">4</button>
+    <button onclick="append('5')">5</button>
+    <button onclick="append('6')">6</button>
+    <button class="op" onclick="append('-')">−</button>
+
+    <button onclick="append('1')">1</button>
+    <button onclick="append('2')">2</button>
+    <button onclick="append('3')">3</button>
+    <button class="op" onclick="append('+')">+</button>
+
+    <button class="wide" onclick="append('0')">0</button>
+    <button onclick="append('.')">.</button>
+    <button class="op" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+let expr = '';
+const display = document.getElementById('display');
+
+function update() {
+  display.textContent = expr || '0';
+}
+
+function append(val) {
+  // prevent multiple operators in a row
+  const ops = '/%*+-';
+  if (ops.includes(val) && (expr === '' || ops.includes(expr.slice(-1)))) return;
+  expr += val;
+  update();
+}
+
+function clearAll() {
+  expr = '';
+  update();
+}
+
+function del() {
+  expr = expr.slice(0, -1);
+  update();
+}
+
+function calculate() {
+  if (!expr) return;
+  try {
+    // replace % with /100 for percentage
+    const sanitized = expr.replace(/%/g, '/100');
+    const result = Function('"use strict";return (' + sanitized + ')')();
+    expr = Number.isFinite(result) ? result.toString() : 'Error';
+  } catch (e) {
+    expr = 'Error';
+  }
+  update();
+}
+</script>
+</body>
+</html>
