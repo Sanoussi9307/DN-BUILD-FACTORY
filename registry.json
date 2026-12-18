@@ -1,0 +1,20 @@
+{
+ "com.dnlab.kalkuleta": {
+  "name": "Kalkuleta",
+  "appId": "com.dnlab.kalkuleta",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "lastJobId": "f9cffe66200e4224",
+  "description": "Abin lissafi kudi ko kadara ko wasu abubuwan daban",
+  "developer": "DN Lab",
+  "category": "Wasu",
+  "history": [
+   {
+    "jobId": "f9cffe66200e4224",
+    "versionName": "1.0.0",
+    "versionCode": 1,
+    "at": "2026-12-18T15:10:49.249Z"
+   }
+  ]
+ }
+}
