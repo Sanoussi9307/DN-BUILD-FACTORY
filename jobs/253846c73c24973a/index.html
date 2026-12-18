@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ha" data-lang="ha">
+<head>
+<meta charset="UTF-8">
+<title>Biyan‑store – Digital Wallet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --primary:#0066cc;
+  --bg:#f5f7fa;
+  --txt:#333;
+  --card:#fff;
+}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--txt);}
+header{background:var(--primary);color:#fff;padding:1rem;text-align:center;}
+nav{display:flex;justify-content:space-around;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.1);}
+nav button{flex:1;padding:0.8rem;border:none;background:none;font-size:1rem;color:var(--txt);}
+nav button.active{color:var(--primary);border-bottom:2px solid var(--primary);}
+section{display:none;padding:1rem;}
+section.active{display:block;}
+.card{background:var(--card);padding:1rem;margin:0.5rem 0;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+.balance{font-size:2rem;font-weight:bold;}
+input,select,button{width:100%;padding:0.6rem;margin:0.4rem 0;border:1px solid #ccc;border-radius:4px;}
+button{background:var(--primary);color:#fff;border:none;}
+button:disabled{background:#999;}
+footer{text-align:center;padding:1rem;font-size:0.9rem;color:#666;}
+/* Responsive */
+@media(min-width:600px){
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Biyan‑store</h1>
+  <small id="langToggle">Hausa | Français</small>
+</header>
+
+<nav>
+  <button id="nav-dashboard" class="active">Dashboard</button>
+  <button id="nav-send">Tura Kuɗi</button>
+  <button id="nav-deposit">Zuba Kuɗi</button>
+  <button id="nav-withdraw">Cire Kuɗi</button>
+  <button id="nav-history">Tarihi</button>
+</nav>
+
+<section id="dashboard" class="active">
+  <div class="card">
+    <div class="balance" id="bal">0 XOF</div>
+    <p id="lblTotal">Jimillar kuɗi</p>
+    <p id="lblAccount">Lambar asusun: <span id="walletId">--</span></p>
+  </div>
+  <div class="grid">
+    <div class="card"><p id="lblIn">Kuɗin da aka shigo</p><p id="inAmt">0 XOF</p></div>
+    <div class="card"><p id="lblOut">Kuɗin da aka kashe</p><p id="outAmt">0 XOF</p></div>
+  </div>
+</section>
+
+<section id="send">
+  <div class="card">
+    <select id="sendTo">
+      <option value="">-- Zaɓi mai karɓa --</option>
+    </select>
+    <input type="number" id="sendAmt" placeholder="Adadin (XOF)">
+    <input type="text" id="sendNote" placeholder="Bayanan (na zaɓi)">
+    <button id="btnSend">Aika Kuɗi</button>
+  </div>
+</section>
+
+<section id="deposit">
+  <div class="card">
+    <select id="depMethod">
+      <option value="">-- Zaɓi hanyar biyan kuɗi --</option>
+      <option value="airtel">Airtel Money</option>
+      <option value="moov">Moov Money</option>
+      <option value="bank">Bank Transfer</option>
+    </select>
+    <input type="number" id="depAmt" placeholder="Adadin (XOF)">
+    <button id="btnDep">Zuba Kuɗi</button>
+  </div>
+</section>
+
+<section id="withdraw">
+  <div class="card">
+    <select id="witMethod">
+      <option value="">-- Zaɓi hanyar cire kuɗi --</option>
+      <option value="airtel">Airtel Money</option>
+      <option value="moov">Moov Money</option>
+      <option value="bank">Bank Transfer</option>
+    </select>
+    <input type="number" id="witAmt" placeholder="Adadin (XOF)">
+    <button id="btnWit">Cire Kuɗi</button>
+  </div>
+</section>
+
+<section id="history">
+  <div class="card">
+    <h3 id="lblHist">Tarihin Ma'amaloli</h3>
+    <div id="histList"></div>
+  </div>
+</section>
+
+<footer>
+  © 2026 Biyan‑store
+</footer>
+
+<script>
+/* ==== Language data ==== */
+const LANG = {
+  ha: {
+    Dashboard:"Dashboard",Send:"Tura Kuɗi",Deposit:"Zuba Kuɗi",Withdraw:"Cire Kuɗi",History:"Tarihi",
+    lblTotal:"Jimillar kuɗi",lblIn:"Kuɗin da aka shigo",lblOut:"Kuɗin da aka kashe",
+    lblAccount:"Lambar asusun:",lblHist:"Tarihin Ma'amaloli",
+    btnSend:"Aika Kuɗi",btnDep:"Zuba Kuɗi",btnWit:"Cire Kuɗi",
+    sendPlaceholder:"Adadin (XOF)",notePlaceholder:"Bayanan (na zaɓi)",
+    depPlaceholder:"Adadin (XOF)",witPlaceholder:"Adadin (XOF)",
+    selectRecipient:"-- Zaɓi mai karɓa --",selectMethod:"-- Zaɓi hanyar biyan kuɗi --"
+  },
+  fr: {
+    Dashboard:"Tableau de bord",Send:"Envoyer",Deposit:"Déposer",Withdraw:"Retirer",History:"Historique",
+    lblTotal:"Solde total",lblIn:"Entrées",lblOut:"Sorties",
+    lblAccount:"ID du portefeuille :",lblHist:"Historique des transactions",
+    btnSend:"Envoyer",btnDep:"Déposer",btnWit:"Retirer",
+    sendPlaceholder:"Montant (XOF)",notePlaceholder:"Note (optionnel)",
+    depPlaceholder:"Montant (XOF)",witPlaceholder:"Montant (XOF)",
+    selectRecipient:"-- Sélectionner un destinataire --",selectMethod:"-- Sélectionner un moyen --"
+  }
+};
+
+/* ==== State ==== */
+let state = {
+  lang:'ha',
+  walletId: 'BYS'+Math.floor(100000+Math.random()*900000),
+  balance:0,
+  in:0,
+  out:0,
+  transactions:[],
+  contacts:[{id:'user123',name:'Aminu Bello'},{id:'user456',name:'Fatouma Maïga'}]
+};
+
+/* ==== Persistence ==== */
+function loadState(){
+  const saved = localStorage.getItem('biyanStore');
+  if(saved) state = JSON.parse(saved);
+}
+function saveState(){
+  localStorage.setItem('biyanStore',JSON.stringify(state));
+}
+
+/* ==== UI Helpers ==== */
+function $(id){return document.getElementById(id);}
+function setText(id,txt){$(id).textContent=txt;}
+function fmt(num){return Number(num).toLocaleString('en-US')+' XOF';}
+
+/* ==== Language Switch ==== */
+function applyLang(){
+  const L = LANG[state.lang];
+  document.title = 'Biyan-store';
+  // nav
+  document.getElementById('nav-dashboard').textContent=L.Dashboard;
+  document.getElementById('nav-send').textContent=L.Send;
+  document.getElementById('nav-deposit').textContent=L.Deposit;
+  document.getElementById('nav-withdraw').textContent=L.Withdraw;
+  document.getElementById('nav-history').textContent=L.History;
+  // sections
+  setText('lblTotal',L.lblTotal);
+  setText('lblIn',L.lblIn);
+  setText('lblOut',L.lblOut);
+  setText('lblAccount',L.lblAccount);
+  setText('lblHist',L.lblHist);
+  // buttons
+  setText('btnSend',L.btnSend);
+  setText('btnDep',L.btnDep);
+  setText('btnWit',L.btnWit);
+  // placeholders
+  $('sendAmt').placeholder=L.sendPlaceholder;
+  $('sendNote').placeholder=L.notePlaceholder;
+  $('depAmt').placeholder=L.depPlaceholder;
+  $('witAmt').placeholder=L.witPlaceholder;
+  // selects
+  $('sendTo').options[0].textContent=L.selectRecipient;
+  $('depMethod').options[0].textContent=L.selectMethod;
+  $('witMethod').options[0].textContent=L.selectMethod;
+}
+
+/* ==== Navigation ==== */
+function showSection(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-'+id).classList.add('active');
+}
+
+/* ==== Dashboard ==== */
+function refreshDashboard(){
+  setText('bal',fmt(state.balance));
+  setText('inAmt',fmt(state.in));
+  setText('outAmt',fmt(state.out));
+  setText('walletId',state.walletId);
+}
+
+/* ==== History ==== */
+function renderHistory(){
+  const list = $('histList');
+  list.innerHTML='';
+  if(state.transactions.length===0){
+    list.innerHTML='<p>—</p>';
+    return;
+  }
+  state.transactions.slice().reverse().forEach(t=>{
+    const div=document.createElement('div');
+    div.className='card';
+    div.innerHTML=`<strong>${t.type}</strong> - ${fmt(t.amount)}<br>
+                  <small>${t.date}</small><br>
+                  <small>ID: ${t.id}</small>`;
+    list.appendChild(div);
+  });
+}
+
+/* ==== Transactions ==== */
+function addTransaction(type,amount){
+  const id='TX'+Date.now()+Math.floor(Math.random()*1000);
+  const date=new Date().toLocaleString();
+  state.transactions.push({id,type,amount,date});
+  if(type==='Deposit'){
+    state.balance+=amount;
+    state.in+=amount;
+  }else if(type==='Withdraw'){
+    state.balance-=amount;
+    state.out+=amount;
+  }else if(type==='Send'){
+    state.balance-=amount;
+    state.out+=amount;
+  }
+  saveState();
+  refreshDashboard();
+  renderHistory();
+}
+
+/* ==== Event Listeners ==== */
+document.getElementById('nav-dashboard').onclick=()=>showSection('dashboard');
+document.getElementById('nav-send').onclick=()=>showSection('send');
+document.getElementById('nav-deposit').onclick=()=>showSection('deposit');
+document.getElementById('nav-withdraw').onclick=()=>showSection('withdraw');
+document.getElementById('nav-history').onclick=()=>showSection('history');
+
+$('btnSend').onclick=()=>{
+  const amt=Number($('sendAmt').value);
+  if(!amt||amt<=0||amt>state.balance){alert('Adadi ba daidai ba');return;}
+  addTransaction('Send',amt);
+  alert('An aika kuɗi: '+fmt(amt));
+  $('sendAmt').value='';
+};
+$('btnDep').onclick=()=>{
+  const amt=Number($('depAmt').value);
+  if(!amt||amt<=0){alert('Adadi ba daidai ba');return;}
+  addTransaction('Deposit',amt);
+  alert('An zuba kuɗi: '+fmt(amt));
+  $('depAmt').value='';
+};
+$('btnWit').onclick=()=>{
+  const amt=Number($('witAmt').value);
+  if(!amt||amt<=0||amt>state.balance){alert('Adadi ba daidai ba');return;}
+  addTransaction('Withdraw',amt);
+  alert('An cire kuɗi: '+fmt(amt));
+  $('witAmt').value='';
+};
+
+/* ==== Language toggle ==== */
+document.getElementById('langToggle').onclick=()=>{
+  state.lang = state.lang==='ha'?'fr':'ha';
+  document.documentElement.lang = state.lang;
+  document.documentElement.dataset.lang = state.lang;
+  applyLang();
+  saveState();
+};
+
+/* ==== Init ==== */
+function init(){
+  loadState();
+  // populate contacts
+  const sel=$('sendTo');
+  state.contacts.forEach(c=>{
+    const opt=document.createElement('option');
+    opt.value=c.id;
+    opt.textContent=c.name;
+    sel.appendChild(opt);
+  });
+  applyLang();
+  refreshDashboard();
+  renderHistory();
+}
+init();
+</script>
+</body>
+</html>
