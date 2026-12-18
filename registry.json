@@ -64,5 +64,23 @@
     "at": "2026-12-18T18:46:16.972Z"
    }
   ]
+ },
+ "com.dnlab.calculatrice": {
+  "name": "Calculatrice",
+  "appId": "com.dnlab.calculatrice",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "lastJobId": "24144e6994e6bf81",
+  "description": "App din lissafi kudi da kadarori ko wasu kayayyaki",
+  "developer": "DN Lab",
+  "category": "Wasu",
+  "history": [
+   {
+    "jobId": "24144e6994e6bf81",
+    "versionName": "1.0.0",
+    "versionCode": 1,
+    "at": "2026-12-18T20:15:55.776Z"
+   }
+  ]
  }
 }
