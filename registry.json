@@ -2,9 +2,9 @@
  "com.dnlab.kalkuleta": {
   "name": "Kalkuleta",
   "appId": "com.dnlab.kalkuleta",
-  "versionName": "1.0.3",
-  "versionCode": 6,
-  "lastJobId": "8be335e1a37aee4d",
+  "versionName": "1.0.4",
+  "versionCode": 7,
+  "lastJobId": "063f5c1fe720ba1f",
   "description": "Kalkuleta ta lissafi",
   "developer": "DN Lab",
   "category": "Wasu",
@@ -44,6 +44,12 @@
     "versionName": "1.0.3",
     "versionCode": 6,
     "at": "2026-12-18T17:24:49.993Z"
+   },
+   {
+    "jobId": "063f5c1fe720ba1f",
+    "versionName": "1.0.4",
+    "versionCode": 7,
+    "at": "2026-12-18T20:32:21.929Z"
    }
   ]
  },
