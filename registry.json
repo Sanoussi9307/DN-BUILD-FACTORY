@@ -2,10 +2,10 @@
  "com.dnlab.kalkuleta": {
   "name": "Kalkuleta",
   "appId": "com.dnlab.kalkuleta",
-  "versionName": "1.0.6",
-  "versionCode": 9,
-  "lastJobId": "1609f166f1fe8a0a",
-  "description": "Calculatrice scientifique lissafin kudi da kadarori ko wasu kayayyaki",
+  "versionName": "1.0.7",
+  "versionCode": 10,
+  "lastJobId": "8b89b44ffa134fbb",
+  "description": "App din lissafin kudi da kadarori ko wasu kayayyaki daban",
   "developer": "DN Lab",
   "category": "Wasu",
   "history": [
@@ -62,6 +62,12 @@
     "versionName": "1.0.6",
     "versionCode": 9,
     "at": "2026-12-18T21:29:54.476Z"
+   },
+   {
+    "jobId": "8b89b44ffa134fbb",
+    "versionName": "1.0.7",
+    "versionCode": 10,
+    "at": "2026-12-18T21:45:22.585Z"
    }
   ]
  },
