@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<title>Mai Lissafi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:Arial,sans-serif;background:#f0f0f0;margin:0;padding:0;display:flex;justify-content:center;align-items:center;height:100vh;}
+  .calc{background:#fff;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);width:90%;max-width:320px;padding:20px;}
+  .display{background:#222;color:#0f0;font-size:2rem;text-align:right;padding:10px;border-radius:4px;overflow:hidden;word-wrap:break-word;}
+  .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px;}
+  button{font-size:1.5rem;padding:15px;border:none;border-radius:4px;background:#e0e0e0;cursor:pointer;transition:background .2s;}
+  button:active{background:#d0d0d0;}
+  .op{background:#ff9500;color:#fff;}
+  .op:active{background:#e08a00;}
+  .wide{grid-column:span 2;}
+</style>
+</head>
+<body>
+<div class="calc">
+  <div id="display" class="display">0</div>
+  <div class="buttons">
+    <button class="wide" onclick="clearDisplay()">C</button>
+    <button onclick="append('%')">%</button>
+    <button class="op" onclick="append('/')">÷</button>
+    <button onclick="append('7')">7</button>
+    <button onclick="append('8')">8</button>
+    <button onclick="append('9')">9</button>
+    <button class="op" onclick="append('*')">×</button>
+    <button onclick="append('4')">4</button>
+    <button onclick="append('5')">5</button>
+    <button onclick="append('6')">6</button>
+    <button class="op" onclick="append('-')">−</button>
+    <button onclick="append('1')">1</button>
+    <button onclick="append('2')">2</button>
+    <button onclick="append('3')">3</button>
+    <button class="op" onclick="append('+')">+</button>
+    <button class="wide" onclick="append('0')">0</button>
+    <button onclick="append('.')">.</button>
+    <button class="op" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+let display = document.getElementById('display');
+let expression = '';
+
+function updateDisplay() {
+  display.textContent = expression || '0';
+}
+
+function append(char) {
+  // Prevent multiple operators in a row
+  const ops = '+-*/%';
+  if (ops.includes(char) && (expression === '' || ops.includes(expression.slice(-1)))) {
+    return;
+  }
+  // Prevent multiple decimals in a number
+  if (char === '.') {
+    const parts = expression.split(/[\+\-\*\/%]/);
+    const last = parts[parts.length-1];
+    if (last.includes('.')) return;
+  }
+  expression += char;
+  updateDisplay();
+}
+
+function clearDisplay() {
+  expression = '';
+  updateDisplay();
+}
+
+function calculate() {
+  if (!expression) return;
+  try {
+    // Replace ÷ and × with JS operators
+    const safeExp = expression.replace(/÷/g,'/').replace(/×/g,'*');
+    // Evaluate using Function constructor (safer than eval)
+    const result = Function('"use strict";return ('+safeExp+')')();
+    expression = Number.isFinite(result) ? String(result) : 'Error';
+  } catch (e) {
+    expression = 'Error';
+  }
+  updateDisplay();
+}
+
+// Keyboard support
+document.addEventListener('keydown', e => {
+  const key = e.key;
+  if (key >= '0' && key <= '9') append(key);
+  else if (key === '.') append('.');
+  else if (key === '+' ) append('+');
+  else if (key === '-' ) append('-');
+  else if (key === '*' ) append('*');
+  else if (key === '/' ) append('/');
+  else if (key === '%' ) append('%');
+  else if (key === 'Enter' || key === '=') calculate();
+  else if (key === 'Backspace') {
+    expression = expression.slice(0,-1);
+    updateDisplay();
+  } else if (key === 'Escape') clearDisplay();
+});
+</script>
+</body>
+</html>
