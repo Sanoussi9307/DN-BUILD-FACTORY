@@ -1,0 +1,148 @@
+name: Build App
+run-name: Build ${{ inputs.job_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: Job ID
+        required: true
+      app_name:
+        description: App name
+        required: true
+      app_id:
+        description: Package name
+        required: true
+      version_name:
+        description: Version name
+        required: false
+        default: "1.0.0"
+      version_code:
+        description: Version code
+        required: false
+        default: "1"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      JOB_ID: ${{ inputs.job_id }}
+      APP_NAME: ${{ inputs.app_name }}
+      APP_ID: ${{ inputs.app_id }}
+      VERSION_NAME: ${{ inputs.version_name }}
+      VERSION_CODE: ${{ inputs.version_code }}
+      # Idan an saita waɗannan secrets, ana sa hannu da makullinka (release). Idan ba a saita ba, ana gina debug.
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate inputs
+        run: |
+          [[ "$JOB_ID" =~ ^[a-z0-9]{6,32}$ ]] || { echo "Bad job id"; exit 1; }
+          [[ "$APP_ID" =~ ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$ ]] || { echo "Bad package name"; exit 1; }
+          [[ "$VERSION_NAME" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]] || { echo "Bad version name"; exit 1; }
+          [[ "$VERSION_CODE" =~ ^[0-9]{1,9}$ ]] || { echo "Bad version code"; exit 1; }
+          [ -f "jobs/$JOB_ID/index.html" ] || { echo "App files not found"; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Prepare app files
+        run: |
+          mkdir -p www
+          cp -r "jobs/$JOB_ID/." www/
+          rm -f www/icon.png
+
+      - run: npm install
+      - run: npx cap init "$APP_NAME" "$APP_ID" --web-dir www
+      - run: npx cap add android
+      - run: npx cap sync android
+
+      # Idan an aiko icon (jobs/<id>/icon.png), a saka shi a matsayin icon na app. In ba haka ba, na asali ne.
+      - name: Set app icon
+        run: |
+          if [ ! -f "jobs/$JOB_ID/icon.png" ]; then
+            echo "Babu icon na musamman: ana amfani da na asali"
+            exit 0
+          fi
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import glob, os, shutil
+          from PIL import Image, ImageDraw
+          job = os.environ["JOB_ID"]
+          src = Image.open(f"jobs/{job}/icon.png").convert("RGBA")
+          w, h = src.size
+          side = min(w, h)
+          left, top = (w - side) // 2, (h - side) // 2
+          src = src.crop((left, top, left + side, top + side))
+          res = "android/app/src/main/res"
+          shutil.rmtree(f"{res}/mipmap-anydpi-v26", ignore_errors=True)
+          for old in glob.glob(f"{res}/mipmap-*/ic_launcher*"):
+              os.remove(old)
+          for dens, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
+              folder = f"{res}/mipmap-{dens}"
+              os.makedirs(folder, exist_ok=True)
+              img = src.resize((px, px), Image.LANCZOS)
+              img.save(f"{folder}/ic_launcher.png")
+              mask = Image.new("L", (px * 4, px * 4), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, px * 4 - 1, px * 4 - 1), fill=255)
+              mask = mask.resize((px, px), Image.LANCZOS)
+              rnd = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+              rnd.paste(img, (0, 0), mask)
+              rnd.save(f"{folder}/ic_launcher_round.png")
+          print("An saka icon na musamman")
+          PY
+
+      - name: Set version
+        run: |
+          F=android/app/build.gradle
+          sed -i -E "s/versionCode [0-9]+/versionCode $VERSION_CODE/; s/versionName \"[^\"]*\"/versionName \"$VERSION_NAME\"/" "$F"
+          grep -nE "versionCode|versionName" "$F"
+
+      - name: Build
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            ./gradlew assembleRelease bundleRelease
+          else
+            ./gradlew assembleDebug bundleDebug
+          fi
+
+      - name: Sign and collect
+        run: |
+          mkdir -p out
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ks.jks"
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/ks.jks" --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+              --out "out/app-$JOB_ID.apk" "$RUNNER_TEMP/aligned.apk"
+            cp android/app/build/outputs/bundle/release/app-release.aab "out/app-$JOB_ID.aab"
+            jarsigner -keystore "$RUNNER_TEMP/ks.jks" -storepass:env STORE_PASSWORD -keypass:env KEY_PASSWORD \
+              -sigalg SHA256withRSA -digestalg SHA-256 "out/app-$JOB_ID.aab" "$KEY_ALIAS"
+            rm -f "$RUNNER_TEMP/ks.jks"
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk "out/app-$JOB_ID-debug.apk"
+            cp android/app/build/outputs/bundle/debug/app-debug.aab "out/app-$JOB_ID-debug.aab"
+          fi
+          ls -la out
+
+      # Ana ajiye sakamakon a Release (ba a Artifacts ba, don kada wurin ajiya ya cika)
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-$JOB_ID" out/* --title "$APP_NAME $VERSION_NAME" --notes "$APP_ID"
