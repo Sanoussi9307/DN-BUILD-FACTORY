@@ -1,0 +1,216 @@
+<html = r'''<!DOCTYPE html>
+<html lang="ha">
+<high>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0757c8">
+<title>Biyan-store Wallet</title>
+<style>
+:root{--blue:#0866d5;--navy:#10264a;--bg:#f3f6fb;--muted:#8290a5;--line:#e6ebf2;--green:#12a879;--red:#e45d70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--navy)}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:480px;min-height:100vh;margin:auto;background:var(--bg);padding-bottom:88px;position:relative}
+.top{background:linear-gradient(140deg,#09285c,#0866d5);color:#fff;padding:24px 20px 30px;border-radius:0 0 28px 28px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:23px;font-weight:850;letter-spacing:-.7px}.brand span{color:#75d5ff}
+.actions{display:flex;gap:9px;align-items:center}.round{border:1px solid #ffffff55;background:#ffffff18;color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px;display:grid;place-items:center}
+.lang{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:22px;padding:9px 12px;font-weight:700}
+.welcome{margin-top:28px;color:#d8e8ff;font-size:14px}.hero-title{font-size:24px;font-weight:800;margin:5px 0 0}
+.menu-wrap{position:relative}.menu{display:none;position:absolute;right:0;top:52px;width:255px;background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:17px;padding:8px;box-shadow:0 16px 40px #0c24452b;z-index:30}
+.menu.open{display:block}.menu button{width:100%;border:0;background:#fff;color:var(--navy);display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:11px;text-align:left;font-weight:650}.menu button:hover{background:#f0f5ff}.menu .mi{width:34px;height:34px;border-radius:10px;background:#edf4ff;color:var(--blue);display:grid;place-items:center;font-size:18px}.menu hr{border:0;border-top:1px solid var(--line);margin:5px}
+main{padding:18px 16px}.page{display:none}.page.active{display:block}
+.balance{background:#fff;border-radius:23px;padding:22px;margin-top:-4px;box-shadow:0 8px 24px #15345c0b;border:1px solid #edf0f5}
+.balance-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}.eye{border:0;background:#eff5ff;color:var(--blue);border-radius:10px;padding:8px 10px}
+.amount{font-size:36px;font-weight:850;letter-spacing:-1.5px;margin:12px 0 5px;color:#10264a}.walletid{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}.copy{border:0;background:#eff5ff;color:var(--blue);padding:6px 10px;border-radius:9px;font-weight:700}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0}
+.quick button{border:1px solid var(--line);background:#fff;border-radius:17px;padding:13px 5px 12px;color:var(--navy);font-weight:700;font-size:12px;box-shadow:0 4px 14px #15345c08}
+.qicon{width:42px;height:42px;border-radius:13px;margin:0 auto 8px;display:grid;place-items:center;font-size:22px;background:#edf4ff;color:var(--blue)}.quick button:nth-child(2) .qicon{background:#e8f8f2;color:var(--green)}.quick button:nth-child(3) .qicon{background:#fff0e8;color:#df873c}.quick button:nth-child(4) .qicon{background:#f1ebff;color:#8960d2}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px}.stat .sicon{font-size:21px}.stat small{display:block;color:var(--muted);margin:8px 0 4px}.stat strong{font-size:22px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.section-head h3{font-size:16px;margin:0}.link{border:0;background:none;color:var(--blue);font-weight:750;font-size:13px}
+.tx{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:9px;display:flex;align-items:center;gap:11px}.txicon{width:40px;height:40px;border-radius:12px;background:#edf4ff;display:grid;place-items:center;color:var(--blue);font-size:18px}.txmain{flex:1;min-width:0}.txmain strong{display:block;font-size:13px}.txmain small{color:var(--muted);font-size:11px}.txamt{text-align:right;font-weight:800;font-size:13px}.status{display:block;color:#d18a25;font-size:10px;margin-top:3px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:19px;box-shadow:0 5px 18px #15345c08}.page-title{font-size:21px;margin:4px 0 16px}.sub{color:var(--muted);font-size:13px;margin:-8px 0 18px}
+.field{margin:14px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.field input,.field select{width:100%;border:1px solid #dce3ed;background:#fff;border-radius:12px;padding:14px;color:var(--navy);outline:none}.field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0866d51a}
+.primary{width:100%;border:0;border-radius:13px;padding:14px;background:var(--blue);color:#fff;font-weight:800;margin-top:8px}.secondary{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:12px;padding:11px 14px;font-weight:700}
+.note{background:#fff8e9;border:1px solid #f4e2b8;color:#89641f;border-radius:13px;padding:12px;font-size:12px;line-height:1.5;margin:14px 0}
+.method-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}.method{border:1px solid var(--line);background:#fff;border-radius:16px;padding:15px 10px;text-align:left;color:var(--navy)}.method.selected{border:2px solid var(--blue);background:#f4f8ff}.method .micon{width:42px;height:42px;border-radius:13px;background:#edf4ff;color:var(--blue);display:grid;place-items:center;font-size:21px;margin-bottom:9px}.method strong{display:block;font-size:13px}.method small{color:var(--muted)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line);gap:12px}.setting-row:last-child{border:0}.setting-row small{display:block;color:var(--muted);margin-top:3px}.switch{accent-color:var(--blue);width:20px;height:20px}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);height:76px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.bottom button{border:0;background:#fff;color:#8b97a9;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.bottom button .bi{font-size:22px}.bottom button.active{color:var(--blue)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#142947;color:#fff;padding:12px 17px;border-radius:12px;font-size:13px;display:none;z-index:50;max-width:90%;text-align:center}
+.empty{color:var(--muted);text-align:center;padding:25px 10px;font-size:13px}
+@media(min-width:520px){body{padding:18px 0}.app{border-radius:28px;overflow:hidden;box-shadow:0 10px 40px #12294a18}.bottom{bottom:18px;border-radius:0 0 28px 28px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="topline">
+  <div class="brand">Biyan<span>-store</span></div>
+  <div class="actions">
+    <button class="lang" onclick="toggleLanguage()" id="langBtn">HA / FR</button>
+   <div class="menu-wrap">
+    <button class="round" aria-label="Ƙarin zaɓuɓɓuka" onclick="toggleMenu()">⋮</button>
+    <div class="menu" id="moreMenu">
+     <button onclick="openPage('payments');closeMenu()"><span class="mi">▣</span>Hanyoyin biyan kuɗi</button>
+     <button onclick="openPage('settings');closeMenu()"><span class="mi">⚙</span>Saituna / Settings</button>
+     <button onclick="openPage('profile');closeMenu()"><span class="mi">♙</span>Asusu / Profile</button>
+     <button onclick="openPage('notifications');closeMenu()"><span class="mi">♧</span>Sanarwa</button>
+     <hr>
+     <button onclick="showToast('An bude taimako. A haɗa da sabis na tallafi idan yana nan.')"><span class="mi">?</span>Taimako</button>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="welcome">Barka da zuwa
+ <div class="hero-title"</div>
+</header>
+<main>
+<section class="page active" id="dashboard">
+  <div class="balance">
+  <div class="balance-head"><span>Jimillar kuɗinka</span> 
+</span></div>
+  <div class="amount" id="balanceAmount">0 XOF</div>
+  <div class="walletid"><span>Wallet ID: <b id="walletId">BS-DEMO-001</b></span><button class="copy" onclick="copyWallet()">▢ Kwafi</button></div>
+  <button class="eye" style="margin-top:12px" onclick="toggleBalance()" id="eyeBtn">◉ Ɓoye ma'auni</button>
+ </div>
+ <div class="quick">
+  <button onclick="openPage('send')"><div class="qicon">↗</div>Tura</button>
+  <button onclick="openPage('deposit')"><div class="qicon">＋</div>Zuba</button>
+  <button onclick="openPage('withdraw')"><div class="qicon">↓</div>Cire</button>
+  <button onclick="openPage('history')"><div class="qicon">◷</div>Tarihi</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><span class="sicon" style="color:#12a879">＋</span><small>Kuɗin shiga</small><strong id="inTotal">0 XOF</strong></div>
+  <div class="stat"><span class="sicon" style="color:#e45d70">↓</span><small>Kuɗin fita</small><strong id="outTotal">0 XOF</strong></div>
+ </div>
+ <div class="section-head"><h3>Mu'amaloli na baya-bayan nan</h3><button class="link" onclick="openPage('history')">Duba duka →</button></div>
+ <div id="recentTransactions"><div class="empty">Babu wata mu'amala tukuna.</div></div>
+</section>
+
+<section class="page" id="send">
+ <h2 class="page-title">Tura kuɗi</h2><p class="sub">Aika XOF zuwa wani wallet na Biyan-store.</p>
+ <div class="card">
+  <form onsubmit="submitRequest(event,'send')">
+   <div class="field"><label>Wallet ID ko lambar mai karɓa</label><input id="sendTo" required placeholder="Misali: BS-000123"></div>
+   <div class="field"><label>Adadin kuɗi (XOF)</label><input id="sendAmount" type="number" min="1" step="1" required placeholder="Adadin XOF"></div>
+   <div class="field"><label>Saƙo (ba dole ba)</label><input id="sendNote" placeholder="Dalilin turawa"></div>
+   <button class="primary">Ci gaba</button>
+  </form>
+  <div class="note">Wannan sigar demo ce. Ba a aika kuɗi na gaske ba, kuma ba za a cire kuɗi daga ma'auninka ba.</div>
+ </div>
+</section>
+
+<section class="page" id="deposit">
+ <h2 class="page-title">Zuba kuɗi</h2><p class="sub">Zaɓi hanyar da kake son amfani da ita.</p>
+ <div class="card">
+  <div class="field"><label>Hanyar biyan kuɗi</label><select id="depositMethod"><option value="">Zaɓi hanya</option><option>Airtel Money</option><option>Moov Money</option><option>MyNITA</option><option>Amana</option><option>Zamani Cash</option><option>Orange Money</option><option>Bank Transfer</option></select></div>
+  <form onsubmit="submitRequest(event,'deposit')">
+   <div class="field"><label>Adadin kuɗi (XOF)</label><input id="depositAmount" type="number" min="1" step="1" required placeholder="Adadin XOF"></div>
+   <div class="field"><label>Lambar waya ko bayanin biyan kuɗi</label><input id="depositReference" required placeholder="Shigar da bayanin da ya dace"></div>
+   <button class="primary">Aika buƙatar zuba kuɗi</button>
+  </form>
+  <div class="note">Za a nuna buƙatar a matsayin PENDING. Ba a haɗa API na Airtel, Moov ko sauran kamfanoni ba tukuna. Kada ka tura kuɗi zuwa lambar da ba a tabbatar da ita ba.</div>
+ </div>
+</section>
+
+<section class="page" id="withdraw">
+ <h2 class="page-title">Cire kuɗi</h2><p class="sub">Nemi cire kuɗi zuwa hanyar da aka amince da ita.</p>
+ <div class="card">
+  <form onsubmit="submitRequest(event,'withdraw')">
+   <div class="field"><label>Hanyar karɓar kuɗi</label><select id="withdrawMethod" required><option value="">Zaɓi hanya</option><option>Airtel Money</option><option>Moov Money</option><option>MyNITA</option><option>Amana</option><option>Zamani Cash</option><option>Orange Money</option><option>Bank Transfer</option></select></div>
+   <div class="field"><label>Adadin kuɗi (XOF)</label><input id="withdrawAmount" type="number" min="1" step="1" required placeholder="Adadin XOF"></div>
+   <div class="field"><label>Lambar asusu / waya</label><input id="withdrawAccount" required placeholder="Bayanin asusun karɓa"></div>
+   <button class="primary">Aika buƙatar cire kuɗi</button>
+  </form>
+  <div class="note">Buƙatar demo ce kawai. Ba za a aika kuɗi na gaske ba, kuma ba a tabbatar da cire kuɗi ta waɗannan hanyoyi ba.</div>
+ </div>
+</section>
+
+<section class="page" id="history">
+ <h2 class="page-title">Tarihin mu'amaloli</h2><p class="sub">Duba buƙatun da ka gabatar.</p>
+ <div id="allTransactions"><div class="empty">Babu tarihin mu'amala.</div></div>
+</section>
+
+<section class="page" id="payments">
+ <h2 class="page-title">Hanyoyin biyan kuɗi</h2><p class="sub">Zaɓuɓɓukan da aka tanada don Niger (XOF).</p>
+ <div class="method-list">
+  <button class="method" onclick="chooseMethod('Airtel Money')"><div class="micon">▣</div><strong>Airtel Money</strong><small>Niger</small></button>
+  <button class="method" onclick="chooseMethod('Moov Money')"><div class="micon">▣</div><strong>Moov Money</strong><small>Niger</small></button>
+  <button class="method" onclick="chooseMethod('MyNITA')"><div class="micon">▤</div><strong>MyNITA</strong><small>Niger</small></button>
+  <button class="method" onclick="chooseMethod('Amana')"><div class="micon">▥</div><strong>Amana</strong><small>Niger</small></button>
+  <button class="method" onclick="chooseMethod('Zamani Cash')"><div class="micon">▤</div><strong>Zamani Cash</strong><small>Niger</small></button>
+  <button class="method" onclick="chooseMethod('Orange Money')"><div class="micon">▣</div><strong>Orange Money</strong><small>Niger</small></button>
+  <button class="method" onclick="chooseMethod('Bank Transfer')"><div class="micon">▥</div><strong>Bank Transfer</strong><small>Niger</small></button>
+ </div>
+ <div class="note">Nuna hanyoyin nan a cikin app ba yana nufin an haɗa su da asusun kamfanonin ba. Ana buƙatar yarjejeniya da API daga kowane mai samar da sabis.</div>
+</section>
+
+<section class="page" id="settings">
+ <h2 class="page-title">Saituna</h2><p class="sub">Sarrafa yadda Biyan-store yake aiki.</p>
+ <div class="card">
+  <div class="setting-row"><div><b>Harshe</b><small>Hausa / Français</small></div><button class="secondary" onclick="toggleLanguage()">Canza</button></div>
+  <div class="setting-row"><div><b>Sanarwa</b><small>Karɓar sanarwar app</small></div><input class="switch" type="checkbox" checked onchange="showToast('An canza saitin sanarwa a wannan na'urar.')"></div>
+  <div class="setting-row"><div><b>Tsaron asusu</b><small>PIN da tabbatar da shiga</small></div><button class="secondary" onclick="showToast('Ba a haɗa tsarin PIN da backend ba tukuna.')">Duba</button></div>
+  <div class="setting-row"><div><b>Sirri</b><small>Bayanai da izini</small></div><button class="secondary" onclick="showToast('Saitin sirri zai buƙaci backend.')">Duba</button></div>
+  <div class="setting-row"><div><b>Game da Biyan-store</b><small>Wallet version 1.0</small></div><span>v1.0</span></div>
+ </div>
+ <button class="primary" style="background:#eaf0f8;color:#34445d" onclick="resetDemo()">Sake saita bayanan demo</button>
+</section>
+
+<section class="page" id="profile">
+ <h2 class="page-title">Asusu na</h2><p class="sub">Bayanan wallet ɗinka.</p>
+ <div class="card">
+  <div class="field"><label>Sunan mai amfani</label><input value="Mai amfani" readonly></div>
+  <div class="field"><label>Wallet ID</label><input value="BS-DEMO-001" readonly></div>
+  <div class="field"><label>Kuɗin wallet</label><input value="XOF — Franc CFA" readonly></div>
+  <div class="note">A haɗa rajistar mai amfani da bayanan asusu na ainihi kafin amfani da wallet ɗin a matsayin sabis na kuɗi.</div>
+ </div>
+</section>
+
+<section class="page" id="notifications">
+ <h2 class="page-title">Sanarwa</h2>
+ <div class="card"><div class="empty">Babu sabbin sanarwa.</div></div>
+</section>
+</main>
+
+<nav class="bottom">
+ <button class="active" data-page="dashboard" onclick="openPage('dashboard')"><span class="bi">⌂</span>Gida</button>
+ <button data-page="send" onclick="openPage('send')"><span class="bi">↗</span>Tura</button>
+ <button data-page="deposit" onclick="openPage('deposit')"><span class="bi">＋</span>Zuba</button>
+ <button data-page="withdraw" onclick="openPage('withdraw')"><span class="bi">↓</span>Cire</button>
+ <button data-page="history" onclick="openPage('history')"><span class="bi">▤</span>Tarihi</button>
+</nav>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+const STORE_KEY='biyan_store_demo_v2';
+let state={transactions:[],balance:0,hidden:false};
+try{const saved=JSON.parse(localStorage.getItem(STORE_KEY)||'null');if(saved&&Array.isArray(saved.transactions))state={...state,...saved}}catch(e){}
+function save(){localStorage.setItem(STORE_KEY,JSON.stringify(state));render()}
+function openPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+ document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ closeMenu();window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggleMenu(){document.getElementById('moreMenu').classList.toggle('open')}
+function closeMenu(){document.getElementById('moreMenu').classList.remove('open')}
+document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))closeMenu()});
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',3000)}
+function toggleBalance(){state.hidden=!state.hidden;document.getElementById('balanceAmount').textContent=state.hidden?'•••••• XOF':state.balance.toLocaleString('fr-FR')+' XOF';document.getElementById('eyeBtn').textContent=state.hidden?'◉ Nuna ma\'auni':'◉ Ɓoye ma\'auni'}
+function copyWallet(){if(navigator.clipboard){navigator.clipboard.writeText('BS-DEMO-001').then(()=>showToast('An kwafi Wallet ID.')).catch(()=>showToast('Wallet ID: BS-DEMO-001'))}else showToast('Wallet ID: BS-DEMO-001')}
+function submitRequest(event,type){
+ event.preventDefault();let amount=Number(document.getElementById(type+'Amount').value);if(!Number.isFinite(amount)||amount<=0){showToast('Shigar da adadi mai inganci.');return}
+ let method='',detail='';
+ if(type==='deposit'){method=document.getElementById('depositMethod').value;detail=document.getElementById('depositReference').value;if(!method){showToast('Zaɓi hanyar zuba kuɗi.');return}}
+ if(type==='withdraw'){method=document.getElementById('withdrawMethod').value;detail=document.getElementById('withdrawAccount').value}
+ if(type==='send'){method='Biyan-store wallet';detail=document.getElementById('sendTo').value}
+ state.transactions.unshift({id:'BS'+Date.now(),type,amount,method,detail,status:'PENDING',date:new Date().toLocaleString()});
+ save();event.target.reset();showToast('An ajiye buƙatar demo. Ba a aika kuɗi na gaske ba.');openPage('history');
+}
+function renderTransactions(targetId,items){
+ const el=document.getElementById(targetId);if(!items.length){el.innerHTML='<div class="empty">Babu tarihin mu’amala tukuna.</div>';return}
+ el.innerHTML=items.map(x=>{const label=x.type==='deposit'?'Zuba kuɗi':x.type==='withdraw'?'Cire kuɗi':'Tura kuɗi';const sign=x.type==='deposit'?'+':'−';return `<div class="tx"><div class="txicon">${x.type==='deposit'?'＋':x.type==='withdraw'?'↓':'↗'}</div><div class="txmain"><strong>${label}</strong><small>${escapeHtml(x.method)} · ${escapeHtml(x.date)}</small><small>${escapeHtml(x.detail||'')}</small></div><div class="txamt">${sign}${Number(x.amount).toLocaleString('fr-FR')}<small class="status">${x.status}</small></div></div>`}).join('');
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ document.getElementById('balanceAmount').textContent=state.hidden?'•••••• XOF':Number(sta
