@@ -74,9 +74,9 @@
  "com.dnlab.biyanstore": {
   "name": "Biyan-store",
   "appId": "com.dnlab.biyanstore",
-  "versionName": "1.0.0",
-  "versionCode": 1,
-  "lastJobId": "253846c73c24973a",
+  "versionName": "1.0.1",
+  "versionCode": 2,
+  "lastJobId": "eb77f77a5e2295ab",
   "description": "App wallet na biyan store",
   "developer": "DN Lab",
   "category": "Wasu",
@@ -86,8 +86,15 @@
     "versionName": "1.0.0",
     "versionCode": 1,
     "at": "2026-12-18T18:46:16.972Z"
+   },
+   {
+    "jobId": "eb77f77a5e2295ab",
+    "versionName": "1.0.1",
+    "versionCode": 2,
+    "at": "2026-12-20T18:03:22.523Z"
    }
-  ]
+  ],
+  "hasIcon": false
  },
  "com.dnlab.calculatrice": {
   "name": "Calculatrice",
