@@ -1,0 +1,584 @@
+
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09285c">
+<title>Biyan-store</title>
+
+<style>
+:root{
+ --navy:#09285c;
+ --blue:#0866d9;
+ --light:#edf4ff;
+ --bg:#f4f7fc;
+ --white:#fff;
+ --text:#192943;
+ --muted:#8491a5;
+ --green:#10a879;
+ --red:#e45465;
+ --border:#e9eef5;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Inter,Arial,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+ padding-bottom:100px;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.header{
+ background:linear-gradient(135deg,#09285c,#075bd0);
+ color:white;
+ padding:23px 20px 85px;
+ border-radius:0 0 28px 28px;
+}
+.header-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.brand{font-size:25px;font-weight:850;letter-spacing:-1px}
+.brand span{color:#63c8ff}
+.header-actions{display:flex;gap:10px}
+.icon-button{
+ width:42px;height:42px;
+ display:grid;place-items:center;
+ border:1px solid #ffffff40;
+ border-radius:13px;
+ background:#ffffff18;color:white;
+ position:relative;
+}
+.dot{
+ position:absolute;right:7px;top:7px;
+ width:7px;height:7px;border-radius:50%;
+ background:#ff6464;
+}
+.lang{
+ padding:10px 13px;border:1px solid #ffffff50;
+ background:#ffffff15;color:white;border-radius:12px;
+}
+.greeting{margin-top:35px;font-size:14px;color:#d4e4ff}
+.user-name{font-size:23px;font-weight:750;margin-top:7px}
+
+.container{max-width:650px;margin:-55px auto 0;padding:0 16px}
+.page{display:none;animation:fade .25s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.balance-card{
+ padding:25px;
+ background:linear-gradient(145deg,#fff,#f9fbff);
+ border-radius:22px;
+ box-shadow:0 10px 35px #0b285014;
+}
+.balance-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px}
+.balance-number{font-size:36px;font-weight:850;color:var(--navy);margin:17px 0 8px;letter-spacing:-1px}
+.wallet-id{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.copy-btn{border:0;background:var(--light);color:var(--blue);padding:6px 9px;border-radius:8px;font-size:12px;font-weight:700}
+.small-icon{
+ border:0;background:var(--light);color:var(--blue);
+ width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+}
+
+.quick-actions{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:10px;margin:20px 0;
+}
+.quick{
+ border:1px solid var(--border);background:white;
+ border-radius:17px;padding:15px 3px;
+ text-align:center;color:var(--text);
+ box-shadow:0 4px 14px #142c5008;
+}
+.quick .symbol{
+ width:43px;height:43px;margin:0 auto 10px;
+ display:grid;place-items:center;
+ background:#edf4ff;color:var(--blue);border-radius:14px;
+}
+.quick:nth-child(2) .symbol{background:#e5f8f0;color:var(--green)}
+.quick:nth-child(3) .symbol{background:#fff0e7;color:#e58a36}
+.quick:nth-child(4) .symbol{background:#f1ebff;color:#8059d5}
+.quick span:last-child{font-size:11px;font-weight:750}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{
+ background:white;padding:17px;border-radius:17px;
+ box-shadow:0 4px 15px #142c5008;
+}
+.stat-icon{width:40px;height:40px;border-radius:12px;background:#e9f8f1;color:var(--green);display:grid;place-items:center}
+.stat.out .stat-icon{background:#fff0f1;color:var(--red)}
+.stat p{font-size:12px;color:var(--muted);margin-top:13px}
+.stat strong{font-size:19px;display:block;margin-top:7px}
+
+.section-heading{
+ display:flex;align-items:center;justify-content:space-between;
+ margin:26px 2px 14px;
+}
+.section-heading h3{font-size:17px}
+.text-button{border:0;background:none;color:var(--blue);font-size:12px;font-weight:700}
+
+.payment-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.payment{
+ border:1px solid var(--border);background:white;
+ padding:16px 5px;border-radius:16px;text-align:center;
+ transition:.2s;
+}
+.payment:active{transform:scale(.97)}
+.payment-icon{
+ width:45px;height:45px;margin:0 auto 10px;
+ display:grid;place-items:center;border-radius:13px;
+ background:#edf4ff;color:var(--blue);
+}
+.payment-icon svg{width:26px;height:26px}
+.payment strong{font-size:12px;display:block}
+.payment small{color:var(--muted);font-size:10px;display:block;margin-top:5px}
+
+.transaction-box{background:white;border-radius:17px;padding:5px 16px}
+.transaction{
+ display:flex;align-items:center;gap:11px;
+ padding:15px 0;border-bottom:1px solid var(--border);
+}
+.transaction:last-child{border:0}
+.tx-icon{
+ width:43px;height:43px;border-radius:13px;
+ display:grid;place-items:center;background:#edf4ff;color:var(--blue);
+}
+.tx-info{flex:1;min-width:0}
+.tx-info strong{font-size:13px}
+.tx-info small{display:block;color:var(--muted);font-size:10px;margin-top:5px;word-break:break-word}
+.tx-value{text-align:right;font-size:12px;font-weight:750}
+.pending{color:#d78c23;font-size:10px;margin-top:5px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:13px}
+
+.form-card,.content-card{
+ background:white;border-radius:20px;padding:22px;
+ box-shadow:0 5px 22px #142c5009;
+}
+.form-card h2{font-size:22px;color:var(--navy)}
+.form-description{color:var(--muted);font-size:13px;margin:8px 0 22px}
+label{display:block;font-size:13px;font-weight:700;margin:17px 0 8px}
+input,select{
+ width:100%;padding:15px;border:1px solid #e1e8f2;
+ border-radius:12px;background:#f9fbff;color:var(--text);
+ outline:none;
+}
+input:focus,select:focus{border-color:var(--blue)}
+.primary-btn{
+ width:100%;padding:16px;border:0;border-radius:13px;
+ background:linear-gradient(110deg,#0871ed,#0753bc);
+ color:white;font-weight:750;margin-top:22px;
+ box-shadow:0 7px 17px #0866d933;
+}
+.notice{
+ background:#fff8e8;color:#8b641b;
+ padding:13px;border-radius:11px;font-size:12px;
+ line-height:1.6;margin-top:16px;
+}
+.page-title{font-size:23px;font-weight:800;color:var(--navy);margin:5px 0 20px}
+.profile-head{text-align:center;padding:20px}
+.avatar{
+ width:75px;height:75px;margin:auto auto 12px;
+ background:linear-gradient(135deg,#0866d9,#09285c);
+ color:white;border-radius:50%;display:grid;place-items:center;
+}
+.avatar svg{width:35px;height:35px}
+.profile-row,.setting-row{
+ display:flex;align-items:center;gap:13px;padding:17px 0;
+ border-bottom:1px solid var(--border);
+}
+.profile-row:last-child,.setting-row:last-child{border:0}
+.row-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--light);color:var(--blue)}
+.row-info{flex:1}
+.row-info strong{font-size:13px}
+.row-info small{display:block;color:var(--muted);margin-top:4px;font-size:11px}
+.row-arrow{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 5px}
+
+.bottom-nav{
+ position:fixed;bottom:0;left:0;width:100%;z-index:50;
+ display:flex;justify-content:space-around;
+ background:white;padding:11px 3px calc(11px + env(safe-area-inset-bottom));
+ box-shadow:0 -5px 25px #142c5010;
+ border-top:1px solid var(--border);
+}
+.bottom-nav button{
+ flex:1;border:0;background:none;color:#8c99ac;
+ display:flex;flex-direction:column;align-items:center;gap:5px;
+ font-size:10px;font-weight:700;
+}
+.bottom-nav button svg{width:23px;height:23px}
+.bottom-nav button.active{color:var(--blue)}
+.bottom-nav button.active svg{stroke-width:2.5}
+
+@media(max-width:360px){
+ .container{padding:0 11px}
+ .quick-actions{gap:6px}
+ .quick span:last-child{font-size:10px}
+ .balance-number{font-size:30px}
+ .payment-grid{gap:6px}
+ .payment strong{font-size:11px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- SVG ICON LIBRARY -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+
+<symbol id="home" viewBox="0 0 24 24">
+<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>
+</symbol>
+
+<symbol id="send" viewBox="0 0 24 24">
+<path d="M7 17 17 7M7 7h10v10"/>
+</symbol>
+
+<symbol id="deposit" viewBox="0 0 24 24">
+<path d="M12 5v14M5 12h14"/>
+</symbol>
+
+<symbol id="withdraw" viewBox="0 0 24 24">
+<path d="M12 5v14m-7-7 7 7 7-7"/>
+</symbol>
+
+<symbol id="history" viewBox="0 0 24 24">
+<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+<path d="M3 3v5h5m4-1v5l4 2"/>
+</symbol>
+
+<symbol id="user" viewBox="0 0 24 24">
+<circle cx="12" cy="8" r="4"/>
+<path d="M4 21a8 8 0 0 1 16 0"/>
+</symbol>
+
+<symbol id="bell" viewBox="0 0 24 24">
+<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+<path d="M10 21h4"/>
+</symbol>
+
+<symbol id="settings" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="3"/>
+<path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-2 .9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-2-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2.2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 2-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 2 .9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2.2z"/>
+</symbol>
+
+<symbol id="eye" viewBox="0 0 24 24">
+<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+<circle cx="12" cy="12" r="3"/>
+</symbol>
+
+<symbol id="eyeoff" viewBox="0 0 24 24">
+<path d="m3 3 18 18M10.6 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a14 14 0 0 1-4 4.6M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.5 0 2.8-.4 4-1"/>
+</symbol>
+
+<symbol id="copy" viewBox="0 0 24 24">
+<rect x="8" y="8" width="13" height="13" rx="2"/>
+<path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+</symbol>
+
+<symbol id="shield" viewBox="0 0 24 24">
+<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+<path d="m9 12 2 2 4-4"/>
+</symbol>
+
+<symbol id="help" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="10"/>
+<path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5c-1 1-2 1-2 3"/>
+<path d="M12 17h.01"/>
+</symbol>
+
+<symbol id="wallet" viewBox="0 0 24 24">
+<rect x="2" y="5" width="20" height="15" rx="3"/>
+<path d="M2 9h20M16 14h2"/>
+</symbol>
+
+<symbol id="bank" viewBox="0 0 24 24">
+<path d="m3 10 9-7 9 7M4 10h16M5 10v9m5-9v9m4-9v9m5-9v9M3 21h18"/>
+</symbol>
+
+<symbol id="phone" viewBox="0 0 24 24">
+<rect x="6" y="2" width="12" height="20" rx="2"/>
+<path d="M10 18h4"/>
+</symbol>
+
+<symbol id="logout" viewBox="0 0 24 24">
+<path d="M10 17l5-5-5-5m5 5H3"/>
+<path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+</symbol>
+
+</svg>
+
+<!-- HEADER -->
+<header class="header">
+ <div class="header-top">
+  <div class="brand">Biyan<span>-store</span></div>
+  <div class="header-actions">
+   <button class="icon-button" onclick="openPage('notifications')" aria-label="Notifications">
+    <svg><use href="#bell"/></svg><span class="dot"></span>
+   </button>
+   <button class="lang" onclick="changeLanguage()">HA / FR</button>
+  </div>
+ </div>
+ <div class="greeting" id="greeting">Barka da zuwa Biyan-store</div>
+ <div class="user-name" id="username">Wallet ɗinka na zamani</div>
+</header>
+
+<main class="container">
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+
+ <div class="balance-card">
+  <div class="balance-top">
+   <span id="balanceLabel">Jimillar kuɗinka</span>
+   <button class="small-icon" onclick="toggleBalance()" id="eyeButton">
+    <svg><use href="#eye"/></svg>
+   </button>
+  </div>
+  <div class="balance-number" id="balance">0 XOF</div>
+  <div class="wallet-id">
+   Wallet ID: <strong id="walletID">BS-DEMO-001</strong>
+   <button class="copy-btn" onclick="copyWallet()">
+    <svg style="width:14px;height:14px;vertical-align:middle"><use href="#copy"/></svg>
+    <span id="copyText">Kwafi</span>
+   </button>
+  </div>
+ </div>
+
+ <div class="quick-actions">
+  <button class="quick" onclick="openPage('send')">
+   <span class="symbol"><svg><use href="#send"/></svg></span>
+   <span id="qSend">Tura</span>
+  </button>
+  <button class="quick" onclick="openPage('deposit')">
+   <span class="symbol"><svg><use href="#deposit"/></svg></span>
+   <span id="qDeposit">Zuba</span>
+  </button>
+  <button class="quick" onclick="openPage('withdraw')">
+   <span class="symbol"><svg><use href="#withdraw"/></svg></span>
+   <span id="qWithdraw">Cire</span>
+  </button>
+  <button class="quick" onclick="openPage('history')">
+   <span class="symbol"><svg><use href="#history"/></svg></span>
+   <span id="qHistory">Tarihi</span>
+  </button>
+ </div>
+
+ <div class="stats">
+  <div class="stat">
+   <div class="stat-icon"><svg><use href="#deposit"/></svg></div>
+   <p id="incomeLabel">Kuɗin shiga</p>
+   <strong id="income">0 XOF</strong>
+  </div>
+  <div class="stat out">
+   <div class="stat-icon"><svg><use href="#withdraw"/></svg></div>
+   <p id="expenseLabel">Kuɗin fita</p>
+   <strong id="expense">0 XOF</strong>
+  </div>
+ </div>
+
+ <div class="section-heading">
+  <h3 id="paymentTitle">Hanyoyin biyan kuɗi</h3>
+ </div>
+
+ <div class="payment-grid">
+  <div class="payment">
+   <div class="payment-icon"><svg><use href="#phone"/></svg></div>
+   <strong>Airtel Money</strong><small>Niger</small>
+  </div>
+  <div class="payment">
+   <div class="payment-icon"><svg><use href="#phone"/></svg></div>
+   <strong>Moov Money</strong><small>Niger</small>
+  </div>
+  <div class="payment">
+   <div class="payment-icon"><svg><use href="#wallet"/></svg></div>
+   <strong>MyNITA</strong><small>Niger</small>
+  </div>
+  <div class="payment">
+   <div class="payment-icon"><svg><use href="#bank"/></svg></div>
+   <strong>Amana</strong><small>Niger</small>
+  </div>
+  <div class="payment">
+   <div class="payment-icon"><svg><use href="#wallet"/></svg></div>
+   <strong>Zamani Cash</strong><small>Niger</small>
+  </div>
+  <div class="payment">
+   <div class="payment-icon"><svg><use href="#bank"/></svg></div>
+   <strong>Bank Transfer</strong><small>Niger</small>
+  </div>
+ </div>
+
+ <div class="section-heading">
+  <h3 id="recentTitle">Mu'amaloli na baya-bayan nan</h3>
+  <button class="text-button" onclick="openPage('history')" id="seeAll">Duba duka</button>
+ </div>
+ <div class="transaction-box" id="recentList">
+  <div class="empty" id="emptyRecent">Babu mu'amala tukuna.</div>
+ </div>
+</section>
+
+<!-- SEND -->
+<section class="page" id="send">
+ <div class="form-card">
+  <h2 id="sendTitle">Tura Kuɗi</h2>
+  <p class="form-description" id="sendDesc">Tura kuɗi zuwa wani mai amfani da Biyan-store.</p>
+  <label id="recipientLabel">Wallet ID ko lambar waya</label>
+  <input id="recipient" placeholder="+227...">
+  <label id="sendAmountLabel">Adadin kuɗi (XOF)</label>
+  <input id="sendAmount" type="number" min="1" placeholder="5000">
+  <button class="primary-btn" onclick="submitRequest('send')" id="sendButton">Ci gaba</button>
+  <div class="notice" id="demoNotice">Wannan Demo ne. Ba a aika kuɗi na gaske ba.</div>
+ </div>
+</section>
+
+<!-- DEPOSIT -->
+<section class="page" id="deposit">
+ <div class="form-card">
+  <h2 id="depositTitle">Zuba Kuɗi</h2>
+  <p class="form-description" id="depositDesc">Zaɓi hanyar zuba kuɗi.</p>
+  <label id="depositMethodLabel">Hanyar zuba kuɗi</label>
+  <select id="depositMethod">
+   <option>Airtel Money</option>
+   <option>Moov Money</option>
+   <option>MyNITA</option>
+   <option>Amana / Ammanata</option>
+   <option>Zamani Cash</option>
+   <option>Bank Transfer</option>
+   <option>Orange Money</option>
+  </select>
+  <label id="depositAmountLabel">Adadin kuɗi (XOF)</label>
+  <input id="depositAmount" type="number" min="1" placeholder="10000">
+  <label id="depositPhoneLabel">Lambar waya</label>
+  <input id="depositPhone" type="tel" placeholder="+227...">
+  <button class="primary-btn" onclick="submitRequest('deposit')" id="depositButton">Nemi zuba kuɗi</button>
+  <div class="notice">Za a tabbatar da kuɗin kafin ƙara shi cikin balance.</div>
+ </div>
+</section>
+
+<!-- WITHDRAW -->
+<section class="page" id="withdraw">
+ <div class="form-card">
+  <h2 id="withdrawTitle">Cire Kuɗi</h2>
+  <p class="form-description" id="withdrawDesc">Zaɓi hanyar karɓar kuɗi.</p>
+  <label id="withdrawMethodLabel">Hanyar cire kuɗi</label>
+  <select id="withdrawMethod">
+   <option>Airtel Money</option>
+   <option>Moov Money</option>
+   <option>MyNITA</option>
+   <option>Amana / Ammanata</option>
+   <option>Zamani Cash</option>
+   <option>Bank Transfer</option>
+  </select>
+  <label id="withdrawAmountLabel">Adadin kuɗi (XOF)</label>
+  <input id="withdrawAmount" type="number" min="1" placeholder="5000">
+  <label id="withdrawPhoneLabel">Lambar karɓa</label>
+  <input id="withdrawPhone" type="tel" placeholder="+227...">
+  <button class="primary-btn" onclick="submitRequest('withdraw')" id="withdrawButton">Nemi cire kuɗi</button>
+  <div class="notice">Cire kuɗi na gaske yana buƙatar haɗin payment provider.</div>
+ </div>
+</section>
+
+<!-- HISTORY -->
+<section class="page" id="history">
+ <h2 class="page-title" id="historyTitle">Tarihin mu'amaloli</h2>
+ <div class="transaction-box" id="historyList">
+  <div class="empty">Babu mu'amala tukuna.</div>
+ </div>
+</section>
+
+<!-- NOTIFICATIONS -->
+<section class="page" id="notifications">
+ <h2 class="page-title" id="notificationTitle">Sanarwa</h2>
+ <div class="content-card">
+  <div class="empty" id="noNotifications">Babu sabbin sanarwa.</div>
+ </div>
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="profile">
+ <h2 class="page-title" id="profileTitle">Asusuna</h2>
+ <div class="content-card">
+  <div class="profile-head">
+   <div class="avatar"><svg><use href="#user"/></svg></div>
+   <h3>Biyan-store User</h3>
+   <p style="color:var(--muted);font-size:12px;margin-top:5px">BS-DEMO-001</p>
+  </div>
+  <div class="profile-row">
+   <div class="row-icon"><svg><use href="#user"/></svg></div>
+   <div class="row-info"><strong id="profileName">Sunan mai amfani</strong><small>Biyan-store User</small></div>
+  </div>
+  <div class="profile-row">
+   <div class="row-icon"><svg><use href="#phone"/></svg></div>
+   <div class="row-info"><strong id="profilePhone">Lambar waya</strong><small>Ba a haɗa account ba</small></div>
+  </div>
+  <div class="profile-row">
+   <div class="row-icon"><svg><use href="#wallet"/></svg></div>
+   <div class="row-info"><strong>Wallet ID</strong><small>BS-DEMO-001</small></div>
+  </div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+ <h2 class="page-title" id="settingsTitle">Saituna</h2>
+ <div class="content-card">
+  <div class="setting-row">
+   <div class="row-icon"><svg><use href="#user"/></svg></div>
+   <div class="row-info"><strong id="accountSetting">Asusu</strong><small id="accountDesc">Bayanan mai amfani</small></div>
+   <span class="row-arrow">›</span>
+  </div>
+  <div class="setting-row">
+   <div class="row-icon"><svg><use href="#shield"/></svg></div>
+   <div class="row-info"><strong id="securitySetting">Tsaro</strong><small id="securityDesc">Tsaron wallet</small></div>
+   <span class="row-arrow">›</span>
+  </div>
+  <div class="setting-row">
+   <div class="row-icon"><svg><use href="#help"/></svg></div>
+   <div class="row-info"><strong id="helpSetting">Taimako</strong><small id="helpDesc">Tuntuɓe mu</small></div>
+   <span class="row-arrow">›</span>
+  </div>
+  <div class="setting-row">
+   <div class="row-icon"><svg><use href="#settings"/></svg></div>
+   <div class="row-info"><strong id="languageSetting">Harshe</strong><small id="languageDesc">Hausa / Français</small></div>
+   <span class="row-arrow">›</span>
+  </div>
+ </div>
+</section>
+
+<footer>© 2026 Biyan-store · Niger · CFA XOF</footer>
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+ <button class="active" data-page="dashboard" onclick="openPage('dashboard',this)">
+  <svg><use href="#home"/></svg><span id="navHome">Gida</span>
+ </button>
+ <button data-page="send" onclick="openPage('send',this)">
+  <svg><use href="#send"/></svg><span id="navSend">Tura</span>
+ </button>
+ <button data-page="deposit" onclick="openPage('deposit',this)">
+  <svg><use href="#deposit"/></svg><span id="navDeposit">Zuba</span>
+ </button>
+ <button data-page="withdraw" onclick="openPage('withdraw',this)">
+  <svg><use href="#withdraw"/></svg><span id="navWithdraw">Cire</span>
+ </button>
+ <button data-page="profile" onclick="openPage('profile',this)">
+  <svg><use href="#user"/></svg><span id="navProfile">Asusu</span>
+ </button>
+</nav>
+
+<script>
+const WALLET_ID='BS-DEMO-001';
+let language='ha';
+let hidden=false;
+let transactions=[];
+
+const $=id=>document.getElementById(id);
+
+function money(
