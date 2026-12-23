@@ -157,5 +157,24 @@
     "at": "2026-12-22T23:55:43.211Z"
    }
   ]
+ },
+ "com.dnlab.ud709c39cc7.acalcscientifique": {
+  "name": "Calc scientifique",
+  "appId": "com.dnlab.ud709c39cc7.acalcscientifique",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "lastJobId": "53748c23b730f4c5",
+  "hasIcon": true,
+  "description": "Lissafin kimiyya kuɗi ko kadara",
+  "developer": "DN Lab",
+  "category": "Wasu",
+  "history": [
+   {
+    "jobId": "53748c23b730f4c5",
+    "versionName": "1.0.0",
+    "versionCode": 1,
+    "at": "2026-12-23T18:33:24.270Z"
+   }
+  ]
  }
 }
