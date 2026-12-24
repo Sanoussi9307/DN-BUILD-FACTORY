@@ -1,0 +1,857 @@
+<!DOCTYPE html><html lang="ha"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>Calc Kimiyya</title><style>:root{
+  --accent:#2E7D32;--accent-2:#1f5a23;--accent-soft:rgba(46,125,50,.13);--on-accent:#fff;
+  --bg:#f4f6f8;--surface:#fff;--surface-2:#eceff3;--text:#161b22;--muted:#667085;--border:#e3e7ec;
+  --danger:#d92d20;--success:#12a150;--warning:#f79009;
+  --radius:16px;--shadow:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.06);
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-mode="light"]){
+  --bg:#0e1116;--surface:#171b22;--surface-2:#222833;--text:#eef1f5;--muted:#9aa4b2;--border:#2a313c;--shadow:none;color-scheme:dark;
+}}
+:root[data-mode="dark"]{
+  --bg:#0e1116;--surface:#171b22;--surface-2:#222833;--text:#eef1f5;--muted:#9aa4b2;--border:#2a313c;--shadow:none;color-scheme:dark;
+}
+:root[data-mode="light"]{color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+body{overscroll-behavior:none}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.ic{flex:none;vertical-align:middle}
+
+/* ---- layout ---- */
+.app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto;position:relative;background:var(--bg)}
+.appbar{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--safe-t)) 14px 10px 18px;background:var(--surface);border-bottom:1px solid var(--border)}
+.appbar h1{flex:1;font-size:20px;font-weight:800;letter-spacing:.1px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.content{flex:1;overflow-y:auto;padding:16px 16px 28px;-webkit-overflow-scrolling:touch}
+.screen{display:none}
+.screen.active{display:block;animation:dn-fade .2s ease}
+.tabbar{display:flex;background:var(--surface);border-top:1px solid var(--border);padding:6px 6px calc(6px + var(--safe-b))}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border:0;background:none;color:var(--muted);
+  font-size:11px;font-weight:600;line-height:1.2;border-radius:12px;cursor:pointer}
+.tabbar .ic-wrap{display:grid;place-items:center;width:58px;height:30px;border-radius:15px;transition:background .15s}
+.tabbar button.active{color:var(--accent)}
+.tabbar button.active .ic-wrap{background:var(--accent-soft)}
+@keyframes dn-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes dn-up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+
+/* ---- surfaces ---- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card>h2{font-size:17px;font-weight:700;margin-bottom:12px}
+.section-title{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:18px 4px 10px}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);border-radius:22px;padding:22px 20px;margin-bottom:14px;box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.hero .label{font-size:13px;font-weight:600;opacity:.85}
+.hero .value{font-size:36px;font-weight:800;letter-spacing:-.5px;margin:6px 0 2px;line-height:1.1}
+.hero .sub{font-size:13px;opacity:.85}
+.grid{display:grid;gap:12px;margin-bottom:14px}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid-4>.btn{min-height:64px;padding:0 4px;font-size:20px;border-radius:18px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.stat .label{font-size:12px;font-weight:600;color:var(--muted)}
+.stat .value{font-size:21px;font-weight:800;margin-top:4px;word-break:break-word}
+
+/* ---- lists ---- */
+.list{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:0}
+.avatar{width:44px;height:44px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none;font-weight:800}
+.item .body{flex:1;min-width:0}
+.item .title{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .sub{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .end{font-weight:800;text-align:right;white-space:nowrap}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .ic{width:56px;height:56px;opacity:.45;margin-bottom:6px}
+.empty b{display:block;color:var(--text);font-size:17px;margin:6px 0 4px}
+
+/* ---- controls ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:14px;
+  background:var(--accent);color:var(--on-accent);font-weight:700;cursor:pointer;transition:transform .08s,filter .15s}
+.btn:active{transform:scale(.98);filter:brightness(.94)}
+.btn.block{display:flex;width:100%}
+.btn.secondary{background:var(--accent-soft);color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:11px}
+.btn:disabled{opacity:.5}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--text);border-radius:14px;cursor:pointer}
+.icon-btn:active{background:var(--surface-2)}
+.fab{position:absolute;right:18px;bottom:calc(86px + var(--safe-b));width:58px;height:58px;border:0;border-radius:19px;display:grid;place-items:center;
+  background:var(--accent);color:var(--on-accent);box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer;z-index:5}
+.fab:empty::before{content:"+";font-size:34px;font-weight:300;line-height:1}
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.input{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);outline:0;font-size:16px}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+textarea.input{min-height:100px;resize:vertical}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:14px;font-weight:600;cursor:pointer}
+.chip.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.seg{display:flex;background:var(--surface-2);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:10px 6px;border-radius:11px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;background:var(--accent-soft);color:var(--accent)}
+.badge.danger{background:rgba(217,45,32,.13);color:var(--danger)}
+.badge.warn{background:rgba(247,144,9,.16);color:#b54708}
+.progress{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--accent);border-radius:4px}
+
+/* ---- calculator / keypad ---- */
+.display{background:var(--surface);border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px;text-align:right;min-height:132px;
+  display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.display .expr{font-size:18px;color:var(--muted);min-height:26px;word-break:break-all}
+.display .result{font-size:46px;font-weight:800;letter-spacing:-1px;line-height:1.15;word-break:break-all}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.key{min-height:66px;border:0;border-radius:20px;background:var(--surface);color:var(--text);font-size:24px;font-weight:700;box-shadow:var(--shadow);cursor:pointer;transition:transform .08s}
+.key:active{transform:scale(.95)}
+.key.op{background:var(--accent-soft);color:var(--accent)}
+.key.fn{background:var(--surface-2);color:var(--muted)}
+.key.eq{background:var(--accent);color:var(--on-accent)}
+.key.wide{grid-column:span 2}
+
+/* ---- settings rows ---- */
+.item.setting{min-height:62px}
+.item.setting.tap{cursor:pointer}
+.item.setting.tap:active{background:var(--surface-2)}
+.item.setting.danger .title{color:var(--danger)}
+.item.setting.danger .avatar{background:rgba(217,45,32,.13);color:var(--danger)}
+.item .chev{color:var(--muted);display:grid;place-items:center}
+.input.sm{width:auto;max-width:150px;min-height:40px;padding:6px 10px;border-radius:11px;font-size:15px}
+.switch{position:relative;display:inline-block;width:50px;height:30px;flex:none}
+.switch input{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.switch i{position:absolute;left:0;top:0;right:0;bottom:0;background:var(--surface-2);border:1px solid var(--border);border-radius:15px;transition:background .18s}
+.switch i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s}
+.switch input:checked+i{background:var(--accent);border-color:var(--accent)}
+.switch input:checked+i::after{transform:translateX(20px)}
+.search{position:relative;display:block;margin-bottom:12px}
+.search .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search .input{padding-left:44px}
+
+/* ---- three-dot menu ---- */
+.menu-backdrop{position:fixed;left:0;top:0;right:0;bottom:0;z-index:55}
+.menu{position:fixed;min-width:210px;max-width:80vw;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:6px;animation:dn-fade .12s ease}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 14px;border:0;background:none;border-radius:11px;text-align:left;font-weight:600;color:var(--text);cursor:pointer}
+.menu-item:active{background:var(--surface-2)}
+.menu-item .ic{color:var(--muted)}
+.menu-item.danger,.menu-item.danger .ic{color:var(--danger)}
+
+/* ---- overlays ---- */
+.backdrop{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(10,14,20,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{width:100%;max-width:560px;background:var(--surface);color:var(--text);border-radius:26px 26px 0 0;padding:12px 18px calc(22px + var(--safe-b));max-height:90%;overflow-y:auto;animation:dn-up .22s ease}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--border);margin:0 auto 16px}
+.sheet h2{font-size:19px;margin-bottom:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + var(--safe-b));background:#1d2530;color:#fff;padding:12px 18px;border-radius:14px;
+  font-size:14px;font-weight:600;z-index:40;max-width:88%;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.toast.err{background:var(--danger)}
+
+/* ---- helpers ---- */
+.row{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.pos{color:var(--success)}
+.neg{color:var(--danger)}
+.mt{margin-top:14px}
+.hide{display:none!important}
+</style><script>(function () {
+  var ICONS = {
+    home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    minus: '<line x1="5" y1="12" x2="19" y2="12"/>',
+    list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+    user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    settings: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+    wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+    send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
+    heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+    star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+    bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    mail: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+    box: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+    back: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    card: '<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+    dollar: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+    info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+    more: '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>',
+    moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+    sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+    filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+    chevron: '<polyline points="9 18 15 12 9 6"/>'
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function icon(name, size) {
+    size = size || 22;
+    return '<svg class="ic" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.box) + '</svg>';
+  }
+
+  /* ---- theme ---- */
+  function rgbOf(hex) {
+    var h = String(hex || "").replace("#", "");
+    if (h.length === 3) h = h.split("").map(function (c) { return c + c; }).join("");
+    if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function theme(hex) {
+    var c = rgbOf(hex);
+    if (!c) return;
+    var d = c.map(function (v) { return Math.round(v * 0.7); });
+    var lum = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+    var st = document.documentElement.style;
+    st.setProperty("--accent", "rgb(" + c.join(",") + ")");
+    st.setProperty("--accent-2", "rgb(" + d.join(",") + ")");
+    st.setProperty("--accent-soft", "rgba(" + c.join(",") + ",.13)");
+    st.setProperty("--on-accent", lum > 175 ? "#111" : "#fff");
+  }
+
+  /* ---- storage ---- */
+  function store(key, def) {
+    var k = "dn:" + key;
+    var mem;
+    function clone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
+    function get() {
+      try {
+        var v = localStorage.getItem(k);
+        if (v != null) return JSON.parse(v);
+      } catch (e) {
+        if (mem !== undefined) return clone(mem);
+      }
+      return clone(def);
+    }
+    function set(v) {
+      mem = clone(v);
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+      return v;
+    }
+    return { get: get, set: set };
+  }
+
+  /* ---- formatting ---- */
+  function money(n, cur) {
+    var v = Number(n) || 0;
+    return (v < 0 ? "-" : "") + Math.abs(v).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " " + (cur || "XOF");
+  }
+  function date(d) {
+    var x = new Date(d);
+    if (isNaN(x.getTime())) return "";
+    return x.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  /* ---- feedback ---- */
+  var toastEl = null, toastTimer = 0;
+  function toast(msg, isErr) {
+    if (toastEl && toastEl.parentNode) toastEl.parentNode.removeChild(toastEl);
+    toastEl = document.createElement("div");
+    toastEl.className = "toast" + (isErr ? " err" : "");
+    toastEl.textContent = msg;
+    document.body.appendChild(toastEl);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      if (toastEl && toastEl.parentNode) toastEl.parentNode.removeChild(toastEl);
+    }, 2600);
+  }
+
+  function sheet(html, onClose) {
+    var bd = document.createElement("div");
+    bd.className = "backdrop";
+    bd.innerHTML = '<div class="sheet"><div class="grab"></div>' + html + "</div>";
+    document.body.appendChild(bd);
+    var closed = false;
+    function close() {
+      if (closed) return;
+      closed = true;
+      if (bd.parentNode) bd.parentNode.removeChild(bd);
+      if (onClose) onClose();
+    }
+    bd.addEventListener("click", function (e) { if (e.target === bd) close(); });
+    return { el: bd.firstChild, close: close };
+  }
+
+  function confirmBox(msg, okLabel, cancelLabel) {
+    return new Promise(function (resolve) {
+      var s = sheet(
+        '<p style="font-size:17px;font-weight:700;margin:4px 0 18px">' + esc(msg) + '</p>' +
+        '<div class="grid grid-2" style="margin:0"><button class="btn secondary" data-r="0">' + esc(cancelLabel || "Soke") + '</button>' +
+        '<button class="btn danger" data-r="1">' + esc(okLabel || "Tabbatar") + "</button></div>",
+        function () { resolve(false); }
+      );
+      s.el.addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-r]");
+        if (!b) return;
+        var yes = b.getAttribute("data-r") === "1";
+        resolve(yes); // dole a fara da wannan: s.close() yana kiran resolve(false)
+        s.close();
+      });
+    });
+  }
+
+  /* ---- html builders ---- */
+  function empty(iconName, title, text) {
+    return '<div class="empty">' + icon(iconName || "box", 56) + "<b>" + esc(title) + "</b><div>" + esc(text || "") + "</div></div>";
+  }
+  function item(o) {
+    o = o || {};
+    var tone = o.tone === "pos" ? " pos" : o.tone === "neg" ? " neg" : "";
+    return '<div class="item"' + (o.id != null ? ' data-id="' + esc(o.id) + '"' : "") + ">" +
+      (o.icon ? '<div class="avatar">' + icon(o.icon, 22) + "</div>" : "") +
+      '<div class="body"><div class="title">' + esc(o.title) + "</div>" + (o.sub ? '<div class="sub">' + esc(o.sub) + "</div>" : "") + "</div>" +
+      (o.end != null && o.end !== "" ? '<div class="end' + tone + '">' + esc(o.end) + "</div>" : "") + "</div>";
+  }
+
+  /* ---- events / forms ---- */
+  var onSeen = {};
+  function on(event, selector, fn) {
+    var key = event + "|" + selector + "|" + String(fn);
+    if (onSeen[key]) return; // an sake yin rijista iri ɗaya: ba a ƙara mai sauraro ba
+    onSeen[key] = 1;
+    document.addEventListener(event, function (e) {
+      var t = e.target;
+      var el = t && t.closest ? t.closest(selector) : null;
+      if (el) fn(el, e);
+    });
+  }
+  function values(root) {
+    var r = typeof root === "string" ? document.querySelector(root) : root;
+    var o = {};
+    if (!r) return o;
+    [].forEach.call(r.querySelectorAll("[name]"), function (el) {
+      o[el.name] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    return o;
+  }
+
+  /* ---- navigation ---- */
+  function tabs(navId, items, onChange) {
+    var nav = document.getElementById(navId);
+    var current = null;
+    if (!nav) return { go: function () {}, set: function () {} };
+    nav.className = "tabbar";
+    function paint() {
+      nav.innerHTML = items.map(function (it) {
+        return '<button type="button" data-tab="' + esc(it.id) + '"' + (it.id === current ? ' class="active"' : "") + '><span class="ic-wrap">' + icon(it.icon || "box", 22) + "</span><span>" + esc(it.label) + "</span></button>";
+      }).join("");
+    }
+    function go(id) {
+      var found = null;
+      items.forEach(function (it) { if (it.id === id) found = it; });
+      if (!found) return;
+      current = id;
+      [].forEach.call(document.querySelectorAll(".screen"), function (s) { s.classList.toggle("active", s.id === id); });
+      paint();
+      var t = document.getElementById("title");
+      if (t && found.title) t.textContent = found.title;
+      var c = document.querySelector(".content");
+      if (c) c.scrollTop = 0;
+      if (onChange) onChange(id);
+    }
+    nav.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-tab]");
+      if (b) go(b.getAttribute("data-tab"));
+    });
+    function set(newItems) {
+      items = newItems;
+      paint();
+      var t = document.getElementById("title");
+      items.forEach(function (it) { if (it.id === current && t && it.title) t.textContent = it.title; });
+    }
+    go(items[0].id);
+    return { go: go, set: set };
+  }
+
+  /* ---- translations ---- */
+  function i18n(dict, def) {
+    var langs = Object.keys(dict);
+    var first = def && dict[def] ? def : langs[0];
+    var st = store("lang", first);
+    var warned = {};
+    function t(key) {
+      var l = st.get();
+      var v = (dict[l] && dict[l][key]) || (dict[first] && dict[first][key]);
+      if (!v) {
+        if (!warned[key]) { warned[key] = 1; report("Missing translation key: " + key); }
+        var h = String(key).split(".").pop().replace(/[_-]+/g, " ");
+        return h.charAt(0).toUpperCase() + h.slice(1);
+      }
+      return v;
+    }
+    t.lang = function () { return st.get(); };
+    t.set = function (l) { if (dict[l]) st.set(l); };
+    t.langs = langs;
+    return t;
+  }
+  function translate(t) {
+    [].forEach.call(document.querySelectorAll("[data-i18n]"), function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    [].forEach.call(document.querySelectorAll("[data-i18n-ph]"), function (el) { el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
+    [].forEach.call(document.querySelectorAll("[data-i18n-title]"), function (el) { el.setAttribute("title", t(el.getAttribute("data-i18n-title"))); });
+  }
+
+  /* ---- theme mode: light / dark / auto (saved) ---- */
+  var modeStore = store("mode", "auto");
+  function applyMode(m) {
+    var r = document.documentElement;
+    if (m === "dark" || m === "light") r.setAttribute("data-mode", m);
+    else r.removeAttribute("data-mode");
+  }
+  function mode(m) {
+    if (m === undefined) return modeStore.get();
+    if (m !== "dark" && m !== "light") m = "auto";
+    modeStore.set(m);
+    applyMode(m);
+    return m;
+  }
+  applyMode(modeStore.get());
+
+  /* ---- three-dot / overflow menu ---- */
+  function menu(anchor, items) {
+    var r = anchor.getBoundingClientRect();
+    var bd = document.createElement("div");
+    bd.className = "menu-backdrop";
+    bd.innerHTML = '<div class="menu" style="top:' + Math.round(r.bottom + 6) + "px;right:" + Math.max(8, Math.round(window.innerWidth - r.right)) + 'px">' +
+      items.map(function (it, i) {
+        return '<button type="button" class="menu-item' + (it.danger ? " danger" : "") + '" data-i="' + i + '">' + (it.icon ? icon(it.icon, 20) : "") + "<span>" + esc(it.label) + "</span></button>";
+      }).join("") + "</div>";
+    document.body.appendChild(bd);
+    var m = bd.firstChild;
+    if (r.bottom + 6 + m.offsetHeight > window.innerHeight - 8) m.style.top = Math.max(8, r.top - 6 - m.offsetHeight) + "px";
+    function close() { if (bd.parentNode) bd.parentNode.removeChild(bd); }
+    bd.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-i]");
+      if (b) {
+        close();
+        var it = items[Number(b.getAttribute("data-i"))];
+        if (it && it.onClick) it.onClick();
+      } else if (!e.target.closest(".menu")) close();
+    });
+    return { close: close };
+  }
+
+  /* ---- settings rows ---- */
+  function setting(o) {
+    o = o || {};
+    var idAttr = o.id ? ' id="' + esc(o.id) + '"' : "";
+    var ctl = "";
+    var tag = "div";
+    var cls = "item setting";
+    var rowId = "";
+    if (o.type === "switch") {
+      tag = "label";
+      ctl = '<span class="switch"><input type="checkbox"' + idAttr + (o.checked ? " checked" : "") + "><i></i></span>";
+    } else if (o.type === "select") {
+      ctl = '<select class="input sm"' + idAttr + ">" + (o.options || []).map(function (p) {
+        return '<option value="' + esc(p[0]) + '"' + (String(p[0]) === String(o.value) ? " selected" : "") + ">" + esc(p[1]) + "</option>";
+      }).join("") + "</select>";
+    } else if (o.type === "nav" || o.type === "danger") {
+      cls += " tap" + (o.type === "danger" ? " danger" : "");
+      rowId = idAttr;
+      if (o.type === "nav") ctl = '<span class="chev">' + icon("chevron", 20) + "</span>";
+    } else if (o.end != null && o.end !== "") {
+      ctl = '<div class="end muted">' + esc(o.end) + "</div>";
+    }
+    return "<" + tag + ' class="' + cls + '"' + rowId + ">" +
+      (o.icon ? '<div class="avatar">' + icon(o.icon, 22) + "</div>" : "") +
+      '<div class="body"><div class="title">' + esc(o.title) + "</div>" + (o.sub ? '<div class="sub">' + esc(o.sub) + "</div>" : "") + "</div>" +
+      ctl + "</" + tag + ">";
+  }
+
+  /* ---- copy + backup/restore of all saved data ---- */
+  function copy(text) {
+    return new Promise(function (resolve) {
+      function fallback() {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) { return false; }
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(fallback()); });
+          return;
+        }
+      } catch (e) {}
+      resolve(fallback());
+    });
+  }
+  function backup(L) {
+    L = L || {};
+    var data = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k.indexOf("dn:") === 0) data[k] = localStorage.getItem(k);
+      }
+    } catch (e) {}
+    var s = sheet(
+      "<h2>" + esc(L.title || "Ajiyar bayanai") + "</h2>" +
+      '<p class="muted" style="margin-bottom:12px">' + esc(L.hint || "Kwafi wannan rubutun ka ajiye shi a wuri mai tsaro. Don dawo da bayanai, manna shi a nan ka danna Maido.") + "</p>" +
+      '<label class="field"><textarea class="input" name="dump" rows="6"></textarea></label>' +
+      '<div class="grid grid-2" style="margin:0"><button class="btn secondary" data-a="copy">' + esc(L.copy || "Kwafi") + '</button><button class="btn" data-a="restore">' + esc(L.restore || "Maido") + "</button></div>"
+    );
+    var ta = s.el.querySelector("textarea");
+    ta.value = JSON.stringify(data);
+    s.el.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-a]");
+      if (!b) return;
+      if (b.getAttribute("data-a") === "copy") {
+        copy(ta.value).then(function (ok) { toast(ok ? (L.copied || "An kwafa") : (L.bad || "Ba a iya kwafawa ba"), !ok); });
+        return;
+      }
+      try {
+        var obj = JSON.parse(ta.value);
+        var n = 0;
+        Object.keys(obj).forEach(function (key) {
+          if (key.indexOf("dn:") === 0 && typeof obj[key] === "string") { localStorage.setItem(key, obj[key]); n++; }
+        });
+        if (!n) throw new Error("empty");
+        toast(L.done || "An maido bayanai");
+        setTimeout(function () { location.reload(); }, 700);
+      } catch (err) {
+        toast(L.bad || "Rubutun bai dace ba", true);
+      }
+    });
+    return s;
+  }
+
+  /* ---- icons in static markup: <span data-icon="plus"></span> ---- */
+  function paintIcons(root) {
+    [].forEach.call((root || document).querySelectorAll("[data-icon]"), function (el) {
+      if (el.getAttribute("data-ic-done")) return;
+      el.setAttribute("data-ic-done", "1");
+      el.innerHTML = icon(el.getAttribute("data-icon"), Number(el.getAttribute("data-size")) || 22);
+    });
+  }
+  function watchIcons() {
+    paintIcons(document);
+    try {
+      new MutationObserver(function () { paintIcons(document); }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watchIcons);
+  else watchIcons();
+
+  /* ---- safety nets ---- */
+  // Kuskuren da ya faru lokacin gudana ana aika shi zuwa shafin da ke nuna preview (don a gyara shi da AI)
+  function report(msg) {
+    try { console.error(msg); } catch (e) {}
+    try { parent.postMessage({ dnError: String(msg).slice(0, 300) }, "*"); } catch (e) {}
+  }
+  window.addEventListener("error", function (e) { report(e.message || "error"); });
+  window.addEventListener("unhandledrejection", function (e) {
+    var r = e.reason;
+    report("Promise: " + ((r && r.message) || r));
+  });
+  // Idan babu allon da ya bayyana (an manta kiran DN.tabs), a nuna na farko; idan tab bar ba komai, a cike shi daga sassan
+  window.addEventListener("load", function () {
+    var screens = document.querySelectorAll(".screen");
+    if (!screens.length) return;
+    var nav = document.querySelector(".tabbar");
+    if (nav && !nav.children.length && screens.length > 1) {
+      nav.id = nav.id || "dn-tabs";
+      tabs(nav.id, [].map.call(screens, function (s) {
+        return { id: s.id, label: s.getAttribute("data-label") || s.id, icon: s.getAttribute("data-icon") || "list" };
+      }));
+    }
+    if (!document.querySelector(".screen.active")) screens[0].classList.add("active");
+  });
+
+  window.DN = {
+    theme: theme, icon: icon, esc: esc, money: money, date: date, uid: uid, store: store,
+    toast: toast, sheet: sheet, confirm: confirmBox, empty: empty, item: item,
+    on: on, values: values, tabs: tabs, i18n: i18n, translate: translate,
+    menu: menu, setting: setting, mode: mode, backup: backup, copy: copy
+  };
+})();
+</script></head><body><!--dn-app-begin--><div class="app">
+  <header class="appbar">
+    <h1 id="title">Calc Kimiyya</h1>
+    <button class="icon-btn" id="more" data-icon="more"></button>
+  </header>
+  <main class="content">
+    <section class="screen active" id="calc">
+      <div class="display">
+        <div class="expr" id="expr"></div>
+        <div class="result" id="res">0</div>
+      </div>
+      <div class="keys">
+        <button class="key fn" data-val="C">C</button>
+        <button class="key fn" data-val="(">(</button>
+        <button class="key fn" data-val=")">)</button>
+        <button class="key op" data-val="÷">÷</button>
+
+        <button class="key" data-val="7">7</button>
+        <button class="key" data-val="8">8</button>
+        <button class="key" data-val="9">9</button>
+        <button class="key op" data-val="×">×</button>
+
+        <button class="key" data-val="4">4</button>
+        <button class="key" data-val="5">5</button>
+        <button class="key" data-val="6">6</button>
+        <button class="key op" data-val="−">−</button>
+
+        <button class="key" data-val="1">1</button>
+        <button class="key" data-val="2">2</button>
+        <button class="key" data-val="3">3</button>
+        <button class="key op" data-val="+">+</button>
+
+        <button class="key wide" data-val="0">0</button>
+        <button class="key" data-val=".">.</button>
+        <button class="key eq" data-val="=">=</button>
+
+        <!-- scientific keys -->
+        <button class="key fn" data-val="sin">sin</button>
+        <button class="key fn" data-val="cos">cos</button>
+        <button class="key fn" data-val="tan">tan</button>
+        <button class="key fn" data-val="log">log</button>
+        <button class="key fn" data-val="ln">ln</button>
+        <button class="key fn" data-val="√">√</button>
+        <button class="key fn" data-val="^">^</button>
+        <button class="key fn" data-val="!">!</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ---------- init ---------- */
+DN.theme("#00695c"); // teal accent
+const exprEl = document.getElementById("expr");
+const resEl = document.getElementById("res");
+
+/* storage helpers */
+const calcStore = DN.store("calcHist", {get:()=>[], set:()=>{}}); // array of {expr,res}
+const convStore = DN.store("convHist", {get:()=>[], set:()=>{}}); // not used directly here
+const prefStore = DN.store("calcPref", {mode:"rad", dec:4});
+
+/* state */
+let expr = "";
+let mode = prefStore.get().mode;   // "rad" or "deg"
+let decimals = prefStore.get().dec;
+
+/* ---------- helpers ---------- */
+function renderExpr() { exprEl.textContent = expr; }
+function renderRes(v) { resEl.textContent = v; }
+
+function addToHistory(item) {
+  const hist = calcStore.get();
+  hist.unshift(item);
+  if (hist.length > 20) hist.pop();
+  calcStore.set(hist);
+}
+
+/* ---------- parser & evaluator ---------- */
+function evaluate(str) {
+  try {
+    // replace unicode ops
+    str = str.replace(/÷/g,"/").replace(/×/g,"*").replace(/−/g,"-");
+    // handle factorial
+    if (str.endsWith("!")) {
+      const n = Number(str.slice(0,-1));
+      if (isNaN(n) || n<0) throw "";
+      let f=1;
+      for(let i=2;i<=n;i++) f*=i;
+      return f;
+    }
+    // handle sqrt
+    if (str.startsWith("√")) {
+      const n = Number(str.slice(1));
+      if (n<0) throw "";
+      return Math.sqrt(n);
+    }
+    // handle power ^
+    if (str.includes("^")) {
+      const [a,b] = str.split("^").map(Number);
+      return Math.pow(a,b);
+    }
+    // handle functions
+    const fnMatch = str.match(/^(sin|cos|tan|log|ln)\((.+)\)$/);
+    if (fnMatch) {
+      const fn = fnMatch[1];
+      let val = Number(fnMatch[2]);
+      if (isNaN(val)) throw "";
+      if (fn==="sin"||fn==="cos"||fn==="tan") {
+        if (mode==="deg") val = val*Math.PI/180;
+        if (fn==="sin") return Math.sin(val);
+        if (fn==="cos") return Math.cos(val);
+        return Math.tan(val);
+      }
+      if (fn==="log") return Math.log10(val);
+      if (fn==="ln") return Math.log(val);
+    }
+    // basic arithmetic (eval safe after sanitizing)
+    if (/^[0-9.+\-*/()]+$/.test(str)) {
+      // eslint-disable-next-line no-eval
+      return eval(str);
+    }
+    throw "";
+  } catch(e){ return "Error"; }
+}
+
+/* ---------- UI actions ---------- */
+function clearAll(){ expr=""; renderExpr(); renderRes(0); }
+
+function append(val){
+  if(val==="C"){ clearAll(); return; }
+  if(val==="="){
+    const result = evaluate(expr);
+    if(result==="Error"){
+      renderRes("Error");
+      DN.toast("Bai yi daidai ba",true);
+    }else{
+      const out = Number(result).toFixed(decimals);
+      renderRes(out);
+      addToHistory({expr, res:out});
+    }
+    return;
+  }
+  // function keys need parentheses
+  const funcs = ["sin","cos","tan","log","ln","√","^","!"];
+  if(funcs.includes(val)){
+    if(val==="√"||val==="!"||val==="^"){
+      expr+=val;
+    }else{
+      expr+=val+"(";
+    }
+  }else{
+    expr+=val;
+  }
+  renderExpr();
+}
+
+/* ---------- menu ---------- */
+DN.on("click","#more",function(){ 
+  DN.menu(this,[
+    {label:"Tarihi",icon:"list",onClick:showHistory},
+    {label:"Canjin Ƙima",icon:"swap_horiz",onClick:showConvert},
+    {label:"Saituna",icon:"settings",onClick:showSettings}
+  ]);
+});
+
+/* ---------- history sheet ---------- */
+function showHistory(){
+  const hist = calcStore.get();
+  if(hist.length===0){
+    DN.sheet(DN.empty("history","Babu Tarihi","Babu wani abu da aka adana"));
+    return;
+  }
+  let html = `<div class="list">`;
+  hist.forEach((h,i)=>{
+    html+=DN.item({icon:"history",title:h.expr,sub:h.res,end:"",tone:"",id:"h"+i});
+  });
+  html+=`</div>`;
+  const sh = DN.sheet(html);
+  DN.on("click",".item",e=>{ 
+    const idx = Number(e.id.slice(1));
+    const item = hist[idx];
+    expr=item.expr;
+    renderExpr();
+    renderRes(item.res);
+    sh.close();
+  });
+}
+
+/* ---------- conversion sheet ---------- */
+const convFactors = {
+  "m↔ft":0.3048,
+  "ft↔m":3.28084,
+  "kg↔lb":0.453592,
+  "lb↔kg":2.20462
+};
+function showConvert(){
+  let html = `<div class="field"><span>Darajar</span><input class="input" id="cval" type="number" placeholder="0"></div>
+              <div class="field"><span>From</span><select id="cfrom"><option>m</option><option>ft</option><option>kg</option><option>lb</option></select></div>
+              <div class="field"><span>To</span><select id="cto"><option>ft</option><option>m</option><option>lb</option><option>kg</option></select></div>
+              <button class="btn block" id="cgo">Canza</button>`;
+  const sh = DN.sheet(html);
+  DN.on("click","#cgo",()=> {
+    const v = Number(document.getElementById("cval").value);
+    const from = document.getElementById("cfrom").value;
+    const to = document.getElementById("cto").value;
+    const key = from+"↔"+to;
+    const factor = convFactors[key];
+    if(!factor||isNaN(v)){
+      DN.toast("Bai yi daidai ba",true);
+      return;
+    }
+    const out = (v*factor).toFixed(decimals);
+    DN.toast(`${v} ${from} = ${out} ${to}`);
+    // store conversion history
+    const convHist = convStore.get();
+    convHist.unshift({val:v,from,to,out});
+    if(convHist.length>10) convHist.pop();
+    convStore.set(convHist);
+    sh.close();
+  });
+}
+
+/* ---------- settings sheet ---------- */
+function showSettings(){
+  const pref = prefStore.get();
+  const html = `<div class="list">
+    ${DN.setting({icon:"rotate_right",title:"Radian/Degree",type:"switch",id:"mode",checked:pref.mode==="rad"})}
+    ${DN.setting({icon:"decimal_places",title:"Decimal",type:"select",id:"dec",value:pref.dec,options:[[2,"2"],[4,"4"],[6,"6"]]})}
+    ${DN.setting({icon:"delete",title:"Sharewa Duk Bayanai",type:"danger",id:"clear"})}
+    ${DN.setting({icon:"info",title:"Game da",type:"info",id:"about",sub:"Calc Kimiyya v1.0"})}
+  </div>`;
+  const sh = DN.sheet(html);
+  DN.on("change","#mode",e=>{ 
+    mode = e.checked?"rad":"deg";
+    prefStore.set({mode,dec:decimals});
+  });
+  DN.on("change","#dec",e=>{ 
+    decimals = Number(e.value);
+    prefStore.set({mode,dec:decimals});
+  });
+  DN.on("click","#clear",async()=>{ 
+    if(await DN.confirm("Share duk bayanai?")){ 
+      calcStore.set([]); convStore.set([]); prefStore.set({mode:"rad",dec:4});
+      DN.toast("An share duk bayanai");
+      sh.close();
+    }
+  });
+}
+
+/* ---------- delegated key handling ---------- */
+DN.on("click",".key",function(el){
+  const val = el.dataset.val;
+  append(val);
+});
+
+/* initial render */
+renderExpr();
+renderRes(0);
+</script>
+<!--dn-app-end--></body></html>
