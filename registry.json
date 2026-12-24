@@ -182,5 +182,24 @@
     "at": "2026-12-24T19:28:43.929Z"
    }
   ]
+ },
+ "com.dnlab.ud709c39cc7.aalquranimaigirma": {
+  "name": "Alqurani mai girma",
+  "appId": "com.dnlab.ud709c39cc7.aalquranimaigirma",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "lastJobId": "1d22276010ea57a9",
+  "hasIcon": false,
+  "description": "Alqur'ani mai girma rubutun Larabci da fassara Hausa",
+  "developer": "DN Lab",
+  "category": "Musulunci",
+  "history": [
+   {
+    "jobId": "1d22276010ea57a9",
+    "versionName": "1.0.0",
+    "versionCode": 1,
+    "at": "2026-12-24T22:38:26.321Z"
+   }
+  ]
  }
 }
