@@ -123,9 +123,9 @@
  "com.dnlab.ud709c39cc7.abiyanstore": {
   "name": "Biyan-store",
   "appId": "com.dnlab.ud709c39cc7.abiyanstore",
-  "versionName": "1.0.5",
-  "versionCode": 6,
-  "lastJobId": "4266bb67d8d4dc0a",
+  "versionName": "1.0.6",
+  "versionCode": 7,
+  "lastJobId": "2e40a9821a449534",
   "hasIcon": true,
   "description": "Biyan-store wallet na biyan kuɗin kasuwanci online ko cash",
   "developer": "DN Lab",
@@ -166,6 +166,12 @@
     "versionName": "1.0.5",
     "versionCode": 6,
     "at": "2026-12-27T00:14:44.044Z"
+   },
+   {
+    "jobId": "2e40a9821a449534",
+    "versionName": "1.0.6",
+    "versionCode": 7,
+    "at": "2026-12-28T18:55:55.190Z"
    }
   ]
  },
